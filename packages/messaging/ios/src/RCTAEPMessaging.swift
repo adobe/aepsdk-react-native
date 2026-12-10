@@ -17,6 +17,11 @@ import Foundation
 import UIKit
 import UserNotifications
 import WebKit
+// CocoaPods exposes React through the bridging header; SwiftPM has no bridging
+// headers, so the Swift target imports the React module directly.
+#if canImport(React)
+import React
+#endif
 
 @objc(RCTAEPMessaging)
 public class RCTAEPMessaging: RCTEventEmitter, MessagingDelegate {

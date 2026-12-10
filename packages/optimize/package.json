@@ -52,5 +52,8 @@
         "NativeAEPOptimize": "RCTAEPOptimize"
       }
     }
+  },
+  "swiftpmConfig": {
+    "name": "RCTAEPOptimize"
   }
 }
