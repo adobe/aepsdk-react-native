@@ -66,5 +66,8 @@
       ],
       "typescript"
     ]
+  },
+  "swiftpmConfig": {
+    "name": "RCTAEPMessaging"
   }
 }
