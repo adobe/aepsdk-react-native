@@ -139,4 +139,34 @@ public class NativeAEPCoreModule extends NativeAEPCoreSpec {
     public void resetIdentities() {
         RCTAEPCoreUtil.resetIdentities();
     }
+
+    @Override
+    public void collectMessageInfo(ReadableMap messageInfo) {
+        RCTAEPCoreUtil.collectMessageInfo(messageInfo);
+    }
+
+    @Override
+    public void collectLaunchInfo(ReadableMap userInfo) {
+        RCTAEPCoreUtil.collectLaunchInfo(NAME);
+    }
+
+    @Override
+    public void configureWithFileInPath(String filePath) {
+        RCTAEPCoreUtil.configureWithFileInPath(filePath);
+    }
+
+    @Override
+    public void configureWithFileInAssets(String fileName) {
+        RCTAEPCoreUtil.configureWithFileInAssets(fileName);
+    }
+
+    @Override
+    public void registerEventListener(String eventType, String eventSource) {
+        RCTAEPCoreUtil.registerEventListener(getReactApplicationContext(), eventType, eventSource);
+    }
+
+    @Override
+    public void updateProfileAttributes(ReadableMap attributes) {
+        RCTAEPCoreUtil.updateProfileAttributes(attributes, NAME);
+    }
 }

@@ -38,6 +38,12 @@ export interface Spec extends TurboModule {
   setLargeIconResourceID(resourceID: number): void;
   setAppGroup(appGroup?: string): void;
   resetIdentities(): void;
+  collectMessageInfo(messageInfo: Object): void;
+  collectLaunchInfo(userInfo: Object): void;
+  configureWithFileInPath(filePath: string): void;
+  configureWithFileInAssets(fileName: string): void;
+  updateProfileAttributes(attributes: Object): void;
+  registerEventListener(eventType: string, eventSource: string): void;
 }
 
 export default createNativeModuleProxy<Spec>('NativeAEPCore', {
