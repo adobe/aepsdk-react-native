@@ -34,5 +34,8 @@
   },
   "installConfig": {
     "hoistingLimits": "dependencies"
+  },
+  "swiftpmConfig": {
+    "name": "RCTAEPCore"
   }
 }

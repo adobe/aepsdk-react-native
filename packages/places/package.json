@@ -35,5 +35,8 @@
   },
   "installConfig": {
     "hoistingLimits": "dependencies"
+  },
+  "swiftpmConfig": {
+    "name": "RCTAEPPlaces"
   }
 }
