@@ -18,6 +18,7 @@ import Event from './models/Event';
 import { LogLevel } from './models/LogLevel';
 import { MobileVisitorAuthenticationState } from './models/MobileVisitorAuthenticationState';
 import { PrivacyStatus } from './models/PrivacyStatus';
+import type { ProfileAttributes } from './models/ProfileAttributes';
 import VisitorID from './models/VisitorID';
 
 export {
@@ -33,3 +34,5 @@ export {
   MobileCore,
   Signal
 };
+
+export type { ProfileAttributes };
