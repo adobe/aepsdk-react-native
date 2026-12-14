@@ -119,6 +119,10 @@
      Messaging.refreshInAppMessages();
    }
 
+   static void clearCachedPropositions() {
+     Messaging.clearCachedPropositions();
+   }
+
    static void setMessagingDelegate(final PresentationDelegate delegate) {
      ServiceProvider.getInstance().getUIService().setPresentationDelegate(delegate);
    }

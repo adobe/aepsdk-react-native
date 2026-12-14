@@ -112,6 +112,22 @@ refreshInAppMessages();
 Messaging.refreshInAppMessages();
 ```
 
+### clearCachedPropositions
+
+Clears all downloaded and cached content card propositions from both the in-memory cache and the on-device storage. Call this when a user signs out or when you need to make sure no persisted content card data carries into the next session. Only content card propositions are affected; in-app message rules and code-based experience propositions are not. `MobileCore.resetIdentities()` also clears content card propositions.
+
+**Syntax**
+
+```javascript
+clearCachedPropositions();
+```
+
+**Example**
+
+```javascript
+Messaging.clearCachedPropositions();
+```
+
 ### setMessagingDelegate
 
 Sets a custom `MessagingDelegate` in AEPCore to listen for Message lifecycle events.

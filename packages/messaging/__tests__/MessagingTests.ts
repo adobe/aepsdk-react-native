@@ -18,6 +18,7 @@ jest.mock('../src/NativeAEPMessaging', () => ({
     getLatestMessage: jest.fn().mockResolvedValue(null),
     getPropositionsForSurfaces: jest.fn().mockResolvedValue({}),
     refreshInAppMessages: jest.fn(),
+    clearCachedPropositions: jest.fn(),
     setMessagingDelegate: jest.fn(),
     setMessageSettings: jest.fn(),
     updatePropositionsForSurfaces: jest.fn().mockResolvedValue(undefined),
@@ -51,6 +52,12 @@ describe('Messaging', () => {
   it('refreshInAppMessages is called', async () => {
     const spy = jest.spyOn(NativeAEPMessaging, 'refreshInAppMessages');
     await Messaging.refreshInAppMessages();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('clearCachedPropositions is called', () => {
+    const spy = jest.spyOn(NativeAEPMessaging, 'clearCachedPropositions');
+    Messaging.clearCachedPropositions();
     expect(spy).toHaveBeenCalled();
   });
 

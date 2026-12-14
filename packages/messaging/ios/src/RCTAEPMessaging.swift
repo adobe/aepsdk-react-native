@@ -105,6 +105,11 @@ public class RCTAEPMessaging: RCTEventEmitter, MessagingDelegate {
     }
 
     @objc
+    func clearCachedPropositions() {
+        Messaging.clearCachedPropositions()
+    }
+
+    @objc
     func setMessageSettings(
         _ shouldShowMessage: Bool,
         withShouldSaveMessage shouldSaveMessage: Bool
