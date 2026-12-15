@@ -103,6 +103,38 @@ export default () => {
     );
   };
 
+  const getPropositionsWithTimeout = async () => {
+    try {
+      const propositions: Map<string, Proposition> =
+        await Optimize.getPropositions(decisionScopes, 5);
+      console.log('getPropositions with timeout size:', propositions.size);
+    } catch (e) {
+      console.log('getPropositions with timeout error:', e);
+    }
+  };
+
+  const updatePropositionsWithTimeout = () => {
+    Optimize.updatePropositions(
+      decisionScopes,
+      undefined,
+      undefined,
+      (response) => {
+        console.log('updatePropositions with timeout success:', response.size);
+      },
+      (error) => {
+        console.log('updatePropositions with timeout error:', error);
+      },
+      10
+    );
+  };
+
+  const logOfferTypes = async () => {
+    const propositions: Map<string, Proposition> = await Optimize.getPropositions(decisionScopes);
+    propositions.forEach((p) =>
+      p.items.forEach((o) => console.log('Offer type:', o.id, o.type))
+    );
+  };
+
   const getPropositions = async () => {
     const propositions: Map<string, Proposition> =
       await Optimize.getPropositions(decisionScopes);
@@ -383,6 +415,15 @@ export default () => {
       </View>
       <View style={{margin: 5}}>
         <Button title="Get Propositions" onPress={getPropositions} />
+      </View>
+      <View style={{margin: 5}}>
+        <Button title="Get Propositions (timeout)" onPress={getPropositionsWithTimeout} />
+      </View>
+      <View style={{margin: 5}}>
+        <Button title="Update Propositions (timeout)" onPress={updatePropositionsWithTimeout} />
+      </View>
+      <View style={{margin: 5}}>
+        <Button title="Log Offer Types" onPress={logOfferTypes} />
       </View>
       <View style={{margin: 5}}>
         <Button

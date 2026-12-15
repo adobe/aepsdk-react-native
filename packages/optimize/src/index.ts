@@ -15,6 +15,7 @@ import { AdobePropositionCallback } from "./models/AdobePropositionCallback";
 import AEPOptimizeError from "./models/AEPOptimizeError";
 import DecisionScope from "./models/DecisionScope";
 import Offer from "./models/Offer";
+import OfferType from "./models/OfferType";
 import Proposition from "./models/Proposition";
 
 export {
@@ -23,5 +24,6 @@ export {
   AEPOptimizeError,
   DecisionScope,
   Offer,
+  OfferType,
   Proposition
 }

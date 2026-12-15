@@ -12,6 +12,7 @@ governing permissions and limitations under the License.
 
 import Proposition from './Proposition';
 import NativeAEPOptimize from '../NativeAEPOptimize';
+import OfferType from './OfferType';
 
 interface OfferData {
     id: string;
@@ -46,6 +47,20 @@ class Offer {
 
     get format(): string {
         return this.data.format;
+    }
+
+    get type(): OfferType {
+        const format = this.data.format;
+        switch (format) {
+            case 'application/json':
+                return OfferType.JSON;
+            case 'text/plain':
+                return OfferType.TEXT;
+            case 'text/html':
+                return OfferType.HTML;
+            default:
+                return typeof format === 'string' && format.startsWith('image/') ? OfferType.IMAGE : OfferType.UNKNOWN;
+        }
     }
 
     get language(): Array<string> | null | undefined {

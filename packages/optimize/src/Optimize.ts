@@ -23,13 +23,14 @@ interface IOptimize {
   extensionVersion: () => Promise<string>;
   onPropositionUpdate: (adobeCallback: AdobePropositionCallback) => void;
   clearCachedPropositions: () => void;
-  getPropositions: (decisionScopes: Array<DecisionScope>) => Promise<Map<string, Proposition>>;
+  getPropositions: (decisionScopes: Array<DecisionScope>, timeoutSeconds?: number) => Promise<Map<string, Proposition>>;
   updatePropositions: (
     decisionScopes: Array<DecisionScope>,
     xdm?: Map<string, any>,
     data?: Map<string, any>,
     onSuccess?: (response: Map<string, Proposition>) => void,
-    onError?: (error: AEPOptimizeError) => void
+    onError?: (error: AEPOptimizeError) => void,
+    timeoutSeconds?: number
   ) => void;
   displayed: (offers: Array<Offer>) => void;
   generateDisplayInteractionXdm: (offers: Array<Offer>) => Promise<Map<string, any>>;
@@ -88,12 +89,16 @@ const Optimize: IOptimize = {
  /**
  * This API retrieves the previously fetched propositions, for the provided decision scopes, from the in-memory extension's propositions cache.
  * @param {Array<DecisionScope>} decisionScopes - an array of decision scopes for which Offers needs to be requested
+ * @param {number} [timeoutSeconds] - optional timeout in seconds for the request
  * @returns {Promise<Map<string, Proposition>>} - a Promise that resolves with the Map of decision scope string and Propositions
  */
-  getPropositions(decisionScopes: Array<DecisionScope>): Promise<Map<string, Proposition>> {    
+  getPropositions(decisionScopes: Array<DecisionScope>, timeoutSeconds?: number): Promise<Map<string, Proposition>> {
     var decisionScopeNames: Array<string> = decisionScopes.map(decisionScope => decisionScope.getName());
-    return new Promise((resolve, reject) => {      
-      NativeAEPOptimize.getPropositions(decisionScopeNames).then((propositions: any) => {
+    const nativeCall = typeof timeoutSeconds === 'number'
+      ? NativeAEPOptimize.getPropositionsWithTimeout(decisionScopeNames, timeoutSeconds)
+      : NativeAEPOptimize.getPropositions(decisionScopeNames);
+    return new Promise((resolve, reject) => {
+      nativeCall.then((propositions: any) => {
         const map = new Map<string, Proposition>();
         for (const [key, value] of Object.entries(propositions)) {
           map.set(key, new Proposition(value as any));
@@ -110,28 +115,30 @@ const Optimize: IOptimize = {
 * @param {Map<string, any>} xdm - containing additional XDM-formatted data to be sent in the personalization query request. 
 * @param {Map<string, any>} data - containing additional free-form data to be sent in the personalization query request
 * @param {UpdatePropositionsCallback} callback - optional callback that will be called with the response containing updated propositions and/or error information
+* @param {number} [timeoutSeconds] - optional timeout in seconds for the request
 */
   updatePropositions(
     decisionScopes: Array<DecisionScope>,
     xdm?: Map<string, any>,
     data?: Map<string, any>,
     onSuccess?: (response: Map<string, Proposition>) => void,
-    onError?: (error: AEPOptimizeError) => void
+    onError?: (error: AEPOptimizeError) => void,
+    timeoutSeconds?: number
   ) {
     var decisionScopeNames: Array<string> = decisionScopes.map(decisionScope => decisionScope.getName());
-    NativeAEPOptimize.updatePropositions(
-      decisionScopeNames,
-      xdm,
-      data,
-      typeof onSuccess === 'function' ? (propositions: any) => {
-        const map = new Map<string, Proposition>();
-        for (const [key, value] of Object.entries(propositions)) {
-          map.set(key, new Proposition(value as any));  
-        }      
-        onSuccess(map);
-      } : () => {},
-      typeof onError === 'function' ? onError : () => {}
-    );
+    const successHandler = typeof onSuccess === 'function' ? (propositions: any) => {
+      const map = new Map<string, Proposition>();
+      for (const [key, value] of Object.entries(propositions)) {
+        map.set(key, new Proposition(value as any));
+      }
+      onSuccess(map);
+    } : () => {};
+    const errorHandler = typeof onError === 'function' ? onError : () => {};
+    if (typeof timeoutSeconds === 'number') {
+      NativeAEPOptimize.updatePropositionsWithTimeout(decisionScopeNames, xdm, data, timeoutSeconds, successHandler, errorHandler);
+    } else {
+      NativeAEPOptimize.updatePropositions(decisionScopeNames, xdm, data, successHandler, errorHandler);
+    }
   },  
 
 /**

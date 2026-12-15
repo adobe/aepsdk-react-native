@@ -25,7 +25,7 @@ Pod::Spec.new do |s|
   s.source_files  = 'ios/**/*.{h,m,mm}'
   s.requires_arc = true
 
-  s.dependency "AEPOptimize", ">= 5.0.0", "< 6.0.0"
+  s.dependency "AEPOptimize", ">= 5.2.0", "< 6.0.0"
 
   s.pod_target_xcconfig = {
     "CLANG_ENABLE_MODULES" => "YES",
