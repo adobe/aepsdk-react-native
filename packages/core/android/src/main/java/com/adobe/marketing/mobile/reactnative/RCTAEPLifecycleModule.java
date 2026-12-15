@@ -16,6 +16,7 @@ import com.facebook.react.bridge.Promise;
 import com.facebook.react.bridge.ReactApplicationContext;
 import com.facebook.react.bridge.ReactContextBaseJavaModule;
 import com.facebook.react.bridge.ReactMethod;
+import com.facebook.react.bridge.ReadableMap;
 
 public class RCTAEPLifecycleModule extends ReactContextBaseJavaModule {
 
@@ -35,6 +36,16 @@ public class RCTAEPLifecycleModule extends ReactContextBaseJavaModule {
     @ReactMethod
     public void extensionVersion(final Promise promise) {
         RCTAEPLifecycleUtil.extensionVersion(promise);
+    }
+
+    @ReactMethod
+    public void lifecycleStart(final ReadableMap additionalContextData) {
+        RCTAEPLifecycleUtil.lifecycleStart(additionalContextData);
+    }
+
+    @ReactMethod
+    public void lifecyclePause() {
+        RCTAEPLifecycleUtil.lifecyclePause();
     }
 
 }

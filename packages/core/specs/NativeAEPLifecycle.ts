@@ -15,6 +15,8 @@ import { TurboModuleRegistry } from 'react-native';
 
 export interface Spec extends TurboModule {
   extensionVersion(): Promise<string>;
+  lifecycleStart(additionalContextData?: Object): void;
+  lifecyclePause(): void;
 }
 
 export default TurboModuleRegistry.getEnforcing<Spec>('NativeAEPLifecycle');

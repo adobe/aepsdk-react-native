@@ -46,4 +46,12 @@ AEP_LIFECYCLE_METHOD(extensionVersion:(RCTPromiseResolveBlock)resolve
     resolve([AEPMobileLifecycle extensionVersion]);
 }
 
+AEP_LIFECYCLE_METHOD(lifecycleStart:(NSDictionary *)additionalContextData) {
+    [AEPMobileCore lifecycleStart:additionalContextData];
+}
+
+AEP_LIFECYCLE_METHOD(lifecyclePause) {
+    [AEPMobileCore lifecyclePause];
+}
+
 @end

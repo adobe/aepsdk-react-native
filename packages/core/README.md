@@ -566,6 +566,38 @@ extensionVersion(): Promise<string>
 Lifecycle.extensionVersion().then(version => console.log("AdobeExperienceSDK: Lifecycle version: " + version));
 ```
 
+- #### lifecycleStart
+
+Starts a new lifecycle session. Optional additional context data is added to the lifecycle start event.
+
+**Syntax**
+
+```typescript
+lifecycleStart(additionalContextData?: Record<string, string>): void
+```
+
+**Example**
+
+```typescript
+Lifecycle.lifecycleStart({ "key": "value" });
+```
+
+- #### lifecyclePause
+
+Pauses the current lifecycle session. Call this when the app moves to the background.
+
+**Syntax**
+
+```typescript
+lifecyclePause(): void
+```
+
+**Example**
+
+```typescript
+Lifecycle.lifecyclePause();
+```
+
 ### [Signal](https://developer.adobe.com/client-sdks/documentation/mobile-core/signal)
 
 - #### extensionVersion

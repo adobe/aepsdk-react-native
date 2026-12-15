@@ -15,6 +15,8 @@ import { createNativeModuleProxy } from './utils/resolveNativeModule';
 
 export interface Spec extends TurboModule {
   extensionVersion(): Promise<string>;
+  lifecycleStart(additionalContextData?: Object): void;
+  lifecyclePause(): void;
 }
 
 export default createNativeModuleProxy<Spec>('NativeAEPLifecycle', {

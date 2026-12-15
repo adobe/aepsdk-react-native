@@ -9,6 +9,7 @@ package com.adobe.marketing.mobile.reactnative;
 
 import com.facebook.react.bridge.Promise;
 import com.facebook.react.bridge.ReactApplicationContext;
+import com.facebook.react.bridge.ReadableMap;
 
 /**
  * Turbo Native Module implementation. Extends the Codegen spec base;
@@ -30,6 +31,16 @@ public class NativeAEPLifecycleModule extends NativeAEPLifecycleSpec {
     @Override
     public void extensionVersion(Promise promise) {
         RCTAEPLifecycleUtil.extensionVersion(promise);
+    }
+
+    @Override
+    public void lifecycleStart(ReadableMap additionalContextData) {
+        RCTAEPLifecycleUtil.lifecycleStart(additionalContextData);
+    }
+
+    @Override
+    public void lifecyclePause() {
+        RCTAEPLifecycleUtil.lifecyclePause();
     }
 
 }

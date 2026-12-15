@@ -124,6 +124,21 @@ function setLogLevel() {
   MobileCore.setLogLevel(LogLevel.VERBOSE);
 }
 
+function lifecycleStart() {
+  Lifecycle.lifecycleStart();
+  console.log('AdobeExperienceSDK: lifecycleStart called');
+}
+
+function lifecycleStartWithContextData() {
+  Lifecycle.lifecycleStart({contextKey: 'contextValue'});
+  console.log('AdobeExperienceSDK: lifecycleStart with context data called');
+}
+
+function lifecyclePause() {
+  Lifecycle.lifecyclePause();
+  console.log('AdobeExperienceSDK: lifecyclePause called');
+}
+
 function lifecycleExtensionVersion() {
   Lifecycle.extensionVersion().then(version =>
     console.log('AdobeExperienceSDK: Lifecycle version: ' + version),
@@ -204,6 +219,12 @@ const CoreView = () => {
           title="Lifecycle::extensionVersion()"
           onPress={lifecycleExtensionVersion}
         />
+        <Button title="lifecycleStart" onPress={lifecycleStart} />
+        <Button
+          title="lifecycleStart(contextData)"
+          onPress={lifecycleStartWithContextData}
+        />
+        <Button title="lifecyclePause" onPress={lifecyclePause} />
         <Text style={styles.welcome}>Signal</Text>
         <Button
           title="Signal::extensionVersion()"

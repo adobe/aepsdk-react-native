@@ -13,7 +13,9 @@ governing permissions and limitations under the License.
 jest.mock('../src/NativeAEPLifecycle', () => ({
   __esModule: true,
   default: {
-    extensionVersion: jest.fn().mockResolvedValue('1.0.0')
+    extensionVersion: jest.fn().mockResolvedValue('1.0.0'),
+    lifecycleStart: jest.fn(),
+    lifecyclePause: jest.fn()
   }
 }));
 jest.mock('../src/NativeAEPCore', () => ({
@@ -37,5 +39,20 @@ describe('Lifecycle', () => {
     expect(Lifecycle.extensionVersion).toBeDefined();
     await Lifecycle.extensionVersion();
     expect(NativeAEPLifecycle.extensionVersion).toHaveBeenCalled();
+  });
+
+  it('lifecycleStart is called with additional context data', () => {
+    Lifecycle.lifecycleStart({ key: 'value' });
+    expect(NativeAEPLifecycle.lifecycleStart).toHaveBeenCalledWith({ key: 'value' });
+  });
+
+  it('lifecycleStart is called without additional context data', () => {
+    Lifecycle.lifecycleStart();
+    expect(NativeAEPLifecycle.lifecycleStart).toHaveBeenCalledWith(undefined);
+  });
+
+  it('lifecyclePause is called', () => {
+    Lifecycle.lifecyclePause();
+    expect(NativeAEPLifecycle.lifecyclePause).toHaveBeenCalled();
   });
 });

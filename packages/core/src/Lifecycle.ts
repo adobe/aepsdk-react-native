@@ -14,6 +14,8 @@ import NativeAEPLifecycle from './NativeAEPLifecycle';
 
 interface ILifecycle {
   extensionVersion: () => Promise<string>;
+  lifecycleStart: (additionalContextData?: Record<string, string>) => void;
+  lifecyclePause: () => void;
 }
 
 const RCTAEPLifecycle: ILifecycle = NativeAEPLifecycle;
@@ -25,6 +27,23 @@ const Lifecycle: ILifecycle = {
    */
   extensionVersion(): Promise<string> {
     return Promise.resolve(RCTAEPLifecycle.extensionVersion());
+  },
+
+  /**
+   * Starts a new lifecycle session. Note that on React Native the SDK starts and pauses
+   * lifecycle automatically when lifecycle tracking is enabled, so calling this
+   * manually may result in inaccurate lifecycle metrics.
+   * @param {Record<string, string>} [additionalContextData] optional additional context data to be added to the lifecycle start event
+   */
+  lifecycleStart(additionalContextData?: Record<string, string>) {
+    RCTAEPLifecycle.lifecycleStart(additionalContextData);
+  },
+
+  /**
+   * Pauses the current lifecycle session. Should be called when the app goes to the background.
+   */
+  lifecyclePause() {
+    RCTAEPLifecycle.lifecyclePause();
   }
 };
 
