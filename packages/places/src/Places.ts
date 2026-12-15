@@ -12,6 +12,7 @@ governing permissions and limitations under the License.
 
 import { Platform } from 'react-native';
 import NativeAEPPlaces from './NativeAEPPlaces';
+import PlacesAccuracyAuthorization from './models/PlacesAccuracyAuthorization';
 import PlacesAuthStatus from './models/PlacesAuthStatus';
 import PlacesGeofence from './models/PlacesGeofence';
 import PlacesLocation from './models/PlacesLocation';
@@ -28,6 +29,7 @@ interface IPlaces {
   getLastKnownLocation: () => Promise<PlacesLocation>;
   clear: () => void;
   setAuthorizationStatus: (authStatus?: PlacesAuthStatus) => void;
+  setAccuracyAuthorization: (accuracy: PlacesAccuracyAuthorization) => void;
 }
 
 const AEPPlaces: IPlaces = NativeAEPPlaces as unknown as IPlaces;
@@ -110,6 +112,20 @@ const Places: IPlaces = {
    */
   setAuthorizationStatus(authStatus?: PlacesAuthStatus) {
     AEPPlaces.setAuthorizationStatus(authStatus);
+  },
+
+  /**
+   * @brief Sets the accuracy authorization in the Places extension. iOS 14+ only; this is a no-op on Android.
+   *
+   * The value provided is stored in the Places shared state, and is for reference only.
+   * Calling this method does not impact the actual location accuracy authorization of this device.
+   *
+   * @param accuracy the {@link PlacesAccuracyAuthorization} to be set for this device
+   */
+  setAccuracyAuthorization(accuracy: PlacesAccuracyAuthorization) {
+    if (Platform.OS === 'ios') {
+      AEPPlaces.setAccuracyAuthorization(accuracy);
+    }
   }
 };
 

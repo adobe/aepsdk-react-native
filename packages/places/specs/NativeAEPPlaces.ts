@@ -21,6 +21,7 @@ export interface Spec extends TurboModule {
   getLastKnownLocation(): Promise<Object>;
   clear(): void;
   setAuthorizationStatus(authStatus?: string): void;
+  setAccuracyAuthorization(accuracy: string): void;
 }
 
 export default TurboModuleRegistry.getEnforcing<Spec>('NativeAEPPlaces');

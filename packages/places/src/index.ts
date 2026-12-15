@@ -11,17 +11,21 @@ governing permissions and limitations under the License.
 */
 
 import Places from './Places';
+import PlacesAccuracyAuthorization from './models/PlacesAccuracyAuthorization';
 import PlacesAuthStatus from './models/PlacesAuthStatus';
 import PlacesGeofence from './models/PlacesGeofence';
 import PlacesGeofenceTransitionType from './models/PlacesGeofenceTransitionType';
 import PlacesLocation from './models/PlacesLocation';
 import PlacesPOI from './models/PlacesPOI';
+import PlacesQueryResponseCode from './models/PlacesQueryResponseCode';
 
 export {
   Places,
+  PlacesAccuracyAuthorization,
   PlacesAuthStatus,
   PlacesGeofence,
   PlacesGeofenceTransitionType,
   PlacesLocation,
-  PlacesPOI
+  PlacesPOI,
+  PlacesQueryResponseCode
 };

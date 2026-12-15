@@ -67,4 +67,9 @@ public final class NativeAEPPlacesModule extends NativeAEPPlacesSpec {
   public void setAuthorizationStatus(@Nullable String authStatus) {
     RCTAEPPlacesUtil.setAuthorizationStatus(authStatus);
   }
+
+  @Override
+  public void setAccuracyAuthorization(final String accuracy) {
+    RCTAEPPlacesUtil.setAccuracyAuthorization(accuracy);
+  }
 }

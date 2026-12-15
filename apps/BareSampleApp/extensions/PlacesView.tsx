@@ -14,10 +14,12 @@ import React from 'react';
 import {Button, ScrollView, Text, View} from 'react-native';
 import {
   Places,
+  PlacesAccuracyAuthorization,
   PlacesAuthStatus,
   PlacesGeofence,
   PlacesGeofenceTransitionType,
   PlacesLocation,
+  PlacesQueryResponseCode,
 } from '@adobe/react-native-aepplaces';
 import {NavigationProps} from '../types/props';
 import styles from '../styles/styles';
@@ -78,6 +80,23 @@ const setAuthorizationStatus = () => {
   console.log('Authorization status set');
 };
 
+const setAccuracyAuthorization = () => {
+  Places.setAccuracyAuthorization(PlacesAccuracyAuthorization.FULL);
+  console.log('Accuracy authorization set');
+};
+
+const getNearbyPointsOfInterestInvalidLocation = async () => {
+  try {
+    await Places.getNearbyPointsOfInterest(new PlacesLocation(999, 999), 5);
+    console.log('AdobeExperienceSDK: Places query unexpectedly succeeded');
+  } catch (e: any) {
+    const code = Number(e?.code);
+    console.log(
+      `AdobeExperienceSDK: Places query error code: ${code} (${PlacesQueryResponseCode[code]}) message: ${e?.message}`,
+    );
+  }
+};
+
 const PlacesView = ({navigation: {goBack}}: NavigationProps) => {
   return (
     <View style={styles.container}>
@@ -98,6 +117,14 @@ const PlacesView = ({navigation: {goBack}}: NavigationProps) => {
         <Button
           title="setAuthorizationStatus()"
           onPress={setAuthorizationStatus}
+        />
+        <Button
+          title="setAccuracyAuthorization()"
+          onPress={setAccuracyAuthorization}
+        />
+        <Button
+          title="getNearbyPointsOfInterest(invalid)"
+          onPress={getNearbyPointsOfInterestInvalidLocation}
         />
         <Button title="clear" onPress={clear} />
       </ScrollView>
