@@ -32,7 +32,14 @@ static NSString* const APP_GROUP_IOS_KEY = @"appGroupIOS";
 #define AEP_CORE_METHOD(method) - (void)method
 #endif
 
-@implementation RCTAEPCore
+static NSString* const EVENT_LISTENER_EVENT_NAME = @"AEPCoreEvent";
+
+@implementation RCTAEPCore {
+    // MobileCore has no way to unregister a listener, so register each type/source pair only once.
+    NSMutableSet<NSString *> *_registeredListeners;
+}
+
+@synthesize callableJSModules = _callableJSModules;
 
 + (BOOL)requiresMainQueueSetup {
   return NO;
@@ -196,6 +203,76 @@ AEP_CORE_METHOD(setLargeIconResourceID:(double)resourceID) {
 
 AEP_CORE_METHOD(resetIdentities) {
      [AEPMobileCore resetIdentities];
+}
+
+AEP_CORE_METHOD(collectMessageInfo:(NSDictionary *)messageInfo) {
+    [AEPMobileCore collectMessageInfo:messageInfo];
+}
+
+AEP_CORE_METHOD(collectLaunchInfo:(NSDictionary *)userInfo) {
+    [AEPMobileCore collectLaunchInfo:userInfo];
+}
+
+AEP_CORE_METHOD(configureWithFileInPath:(NSString *)filePath) {
+    [AEPMobileCore configureWithFilePath:filePath];
+}
+
+AEP_CORE_METHOD(configureWithFileInAssets:(NSString *)fileName) {
+    NSString *path = [[NSBundle mainBundle] pathForResource:fileName ofType:nil];
+    if (!path) {
+        [AEPLog warningWithLabel:EXTENSION_NAME message:[NSString stringWithFormat:@"configureWithFileInAssets: file %@ not found in the main bundle", fileName]];
+        return;
+    }
+    [AEPMobileCore configureWithFilePath:path];
+}
+
+AEP_CORE_METHOD(registerEventListener:(NSString *)eventType
+                          eventSource:(NSString *)eventSource) {
+    if (eventType == nil || eventSource == nil) {
+        return;
+    }
+    NSString *key = [NSString stringWithFormat:@"%@|%@", eventType, eventSource];
+    @synchronized (self) {
+        if (_registeredListeners == nil) {
+            _registeredListeners = [NSMutableSet set];
+        }
+        if ([_registeredListeners containsObject:key]) {
+            return;
+        }
+        [_registeredListeners addObject:key];
+    }
+    __weak RCTAEPCore *weakSelf = self;
+    [AEPMobileCore registerEventListenerWithType:eventType source:eventSource listener:^(AEPEvent * _Nonnull event) {
+        RCTAEPCore *strongSelf = weakSelf;
+        if (strongSelf == nil || strongSelf->_callableJSModules == nil) {
+            return;
+        }
+        [strongSelf->_callableJSModules invokeModule:@"RCTDeviceEventEmitter"
+                                              method:@"emit"
+                                            withArgs:@[EVENT_LISTENER_EVENT_NAME, [RCTAEPCoreDataBridge dictionaryFromEvent:event]]];
+    }];
+}
+
+AEP_CORE_METHOD(updateProfileAttributes:(NSDictionary *)attributes) {
+    // ProfileAttributes is Swift-only, so dispatch the same event core builds for it.
+    NSMutableDictionary *eventData = [NSMutableDictionary dictionary];
+    id timeZone = attributes[@"timeZone"];
+    if ([timeZone isKindOfClass:[NSString class]]) {
+        if ([NSTimeZone timeZoneWithName:timeZone] == nil) {
+            [AEPLog warningWithLabel:EXTENSION_NAME message:[NSString stringWithFormat:@"updateProfileAttributes: unrecognized timeZone %@", timeZone]];
+            return;
+        }
+        eventData[@"timeZone"] = timeZone;
+    }
+    if (eventData.count == 0) {
+        [AEPLog debugWithLabel:EXTENSION_NAME message:@"updateProfileAttributes: no attributes set, skipping dispatch"];
+        return;
+    }
+    AEPEvent *event = [[AEPEvent alloc] initWithName:@"Update Profile Attributes"
+                                                type:@"com.adobe.eventType.generic.profileAttributes"
+                                              source:@"com.adobe.eventSource.requestContent"
+                                                data:eventData];
+    [AEPMobileCore dispatch:event];
 }
 
 /**

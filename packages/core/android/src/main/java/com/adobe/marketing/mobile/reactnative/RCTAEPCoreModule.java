@@ -153,4 +153,34 @@ public class RCTAEPCoreModule extends ReactContextBaseJavaModule {
     public void resetIdentities() {
         RCTAEPCoreUtil.resetIdentities();
     }
+
+    @ReactMethod
+    public void collectMessageInfo(final ReadableMap messageInfo) {
+        RCTAEPCoreUtil.collectMessageInfo(messageInfo);
+    }
+
+    @ReactMethod
+    public void collectLaunchInfo(final ReadableMap userInfo) {
+        RCTAEPCoreUtil.collectLaunchInfo(NAME);
+    }
+
+    @ReactMethod
+    public void configureWithFileInPath(final String filePath) {
+        RCTAEPCoreUtil.configureWithFileInPath(filePath);
+    }
+
+    @ReactMethod
+    public void configureWithFileInAssets(final String fileName) {
+        RCTAEPCoreUtil.configureWithFileInAssets(fileName);
+    }
+
+    @ReactMethod
+    public void registerEventListener(final String eventType, final String eventSource) {
+        RCTAEPCoreUtil.registerEventListener(reactContext, eventType, eventSource);
+    }
+
+    @ReactMethod
+    public void updateProfileAttributes(final ReadableMap attributes) {
+        RCTAEPCoreUtil.updateProfileAttributes(attributes, NAME);
+    }
 }

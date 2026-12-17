@@ -11,7 +11,7 @@ governing permissions and limitations under the License.
 */
 
 import React from 'react';
-import {Button, Text, View, ScrollView} from 'react-native';
+import {Button, Text, View, ScrollView, Platform} from 'react-native';
 import {
   MobileCore,
   Lifecycle,
@@ -67,6 +67,48 @@ function getSdkIdentities() {
 
 function updateConfiguration() {
   MobileCore.updateConfiguration({'global.privacy': 'optedout'});
+}
+
+function configureWithAppId() {
+  MobileCore.configureWithAppId('YOUR-APP-ID');
+}
+
+function configureWithFileInAssets() {
+  MobileCore.configureWithFileInAssets('ADBMobileConfig_custom.json');
+}
+
+// Requires an ADBMobileConfig_custom.json that you place at this path yourself
+// (iOS: the host /tmp folder on the simulator; Android: the app's internal files dir).
+function configureWithFileInPath() {
+  const path =
+    Platform.OS === 'ios'
+      ? '/tmp/ADBMobileConfig_custom.json'
+      : '/data/data/com.baresampleapp/files/ADBMobileConfig_custom.json';
+  MobileCore.configureWithFileInPath(path);
+}
+
+function collectMessageInfo() {
+  MobileCore.collectMessageInfo({messageInfoKey: 'messageInfoValue'});
+}
+
+function collectLaunchInfo() {
+  MobileCore.collectLaunchInfo({launchInfoKey: 'launchInfoValue'});
+}
+
+function updateProfileAttributes() {
+  MobileCore.updateProfileAttributes({timeZone: 'America/New_York'});
+}
+
+function registerEventListener() {
+  MobileCore.registerEventListener(
+    'com.adobe.eventType.generic.data',
+    'com.adobe.eventSource.os',
+    event =>
+      console.log(
+        'AdobeExperienceSDK: registerEventListener received = ' +
+          JSON.stringify(event),
+      ),
+  );
 }
 
 function clearUpdatedConfiguration() {
@@ -143,6 +185,13 @@ const CoreView = ({navigation}: NavigationProps) => {
         <Button onPress={() => navigation.goBack()} title="Go to main page" />
         <Text style={styles.welcome}>Core</Text>
         <Button title="extensionVersion()" onPress={coreExtensionVersion} />
+        <Button title="configureWithAppId" onPress={configureWithAppId} />
+        <Button title="configureWithFileInAssets" onPress={configureWithFileInAssets} />
+        <Button title="configureWithFileInPath" onPress={configureWithFileInPath} />
+        <Button title="registerEventListener()" onPress={registerEventListener} />
+        <Button title="collectMessageInfo()" onPress={collectMessageInfo} />
+        <Button title="collectLaunchInfo()" onPress={collectLaunchInfo} />
+        <Button title="updateProfileAttributes()" onPress={updateProfileAttributes} />
         <Button title="updateConfiguration" onPress={updateConfiguration} />
         <Button title="clearUpdatedConfiguration" onPress={clearUpdatedConfiguration} />
         <Button title="setPrivacyStatus(OptIn)" onPress={setPrivacyOptIn} />

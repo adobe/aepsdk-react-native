@@ -12,6 +12,8 @@ governing permissions and limitations under the License.
 package com.adobe.marketing.mobile.reactnative;
 
 import com.adobe.marketing.mobile.Lifecycle;
+import com.adobe.marketing.mobile.MobileCore;
+import com.facebook.react.bridge.ReadableMap;
 import com.facebook.react.bridge.Promise;
 
 /**
@@ -24,5 +26,13 @@ final class RCTAEPLifecycleUtil {
 
     static void extensionVersion(final Promise promise) {
         promise.resolve(Lifecycle.extensionVersion());
+    }
+
+    static void lifecycleStart(final ReadableMap additionalContextData) {
+        MobileCore.lifecycleStart(RCTAEPMapUtil.toStringMap(additionalContextData));
+    }
+
+    static void lifecyclePause() {
+        MobileCore.lifecyclePause();
     }
 }
