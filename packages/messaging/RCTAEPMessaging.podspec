@@ -16,5 +16,6 @@ Pod::Spec.new do |s|
   s.swift_version = '5.1'
 
   s.dependency "React"
-  s.dependency "AEPMessaging", ">= 5.12.0", "< 6.0.0"
+  # 5.19.0 re-syncs Live Activity update tokens when collect consent changes from no to yes
+  s.dependency "AEPMessaging", ">= 5.19.0", "< 6.0.0"
 end
