@@ -32,6 +32,7 @@ export interface NativeMessagingModule {
     surfaces: string[]
   ) => Record<string, MessagingProposition[]>;
   refreshInAppMessages: () => void;
+  clearCachedPropositions: () => void;
   setMessagingDelegate: (delegate?: MessagingDelegate) => void;
   setMessageSettings: (
     shouldShowMessage: boolean,
@@ -201,6 +202,15 @@ class Messaging {
    */
   static refreshInAppMessages() {
     RCTAEPMessaging.refreshInAppMessages();
+  }
+
+  /**
+   * Clears all downloaded and cached content card propositions from both the
+   * in-memory cache and the on-device storage. Only content card propositions
+   * are affected.
+   */
+  static clearCachedPropositions() {
+    RCTAEPMessaging.clearCachedPropositions();
   }
 
   /**

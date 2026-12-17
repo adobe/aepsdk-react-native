@@ -21,7 +21,7 @@ Pod::Spec.new do |s|
   s.source       = { :git => "https://github.com/adobe/aepsdk-react-native.git", :tag => "#{s.version}" }
   s.swift_version = '5.1'
 
-  s.dependency "AEPMessaging", ">= 5.12.0", "< 6.0.0"
+  s.dependency "AEPMessaging", ">= 5.16.0", "< 6.0.0"
 
   if old_arch
     # Classic bridge: Swift RCTEventEmitter module + RCT_EXTERN_MODULE registration.

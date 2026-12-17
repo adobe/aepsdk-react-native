@@ -18,6 +18,7 @@ jest.mock('../src/NativeAEPMessaging', () => ({
     getLatestMessage: jest.fn().mockResolvedValue(null),
     getPropositionsForSurfaces: jest.fn().mockResolvedValue({}),
     refreshInAppMessages: jest.fn(),
+    clearCachedPropositions: jest.fn(),
     setMessagingDelegate: jest.fn(),
     setMessageSettings: jest.fn(),
     updatePropositionsForSurfaces: jest.fn().mockResolvedValue(undefined),

@@ -74,6 +74,11 @@ public final class NativeAEPMessagingModule extends NativeAEPMessagingSpec {
   }
 
   @Override
+  public void clearCachedPropositions() {
+    RCTAEPMessagingUtil.clearCachedPropositions();
+  }
+
+  @Override
   public void setMessagingDelegate() {
     RCTAEPMessagingUtil.setMessagingDelegate(presentationDelegate);
   }

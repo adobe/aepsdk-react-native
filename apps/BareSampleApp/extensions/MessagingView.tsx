@@ -43,6 +43,11 @@ function MessagingView({navigation}: NavigationProps) {
     console.log(`AdobeExperienceSDK: Messaging version: ${version}`);
   };
 
+  const clearCachedPropositions = () => {
+    Messaging.clearCachedPropositions();
+    console.log('cached propositions cleared');
+  };
+
   const refreshInAppMessages = () => {
     Messaging.refreshInAppMessages();
     console.log('messages refreshed');
@@ -190,6 +195,7 @@ function MessagingView({navigation}: NavigationProps) {
         <Text style={styles.groupLabel}>No parameters</Text>
         <Button title="extensionVersion()" onPress={messagingExtensionVersion} />
         <Button title="refreshInAppMessages()" onPress={refreshInAppMessages} />
+        <Button title="clearCachedPropositions()" onPress={clearCachedPropositions} />
         <Button title="setMessagingDelegate()" onPress={setMessagingDelegate} />
         <Button title="getCachedMessages()" onPress={getCachedMessages} />
         <Button title="getLatestMessage()" onPress={getLatestMessage} />

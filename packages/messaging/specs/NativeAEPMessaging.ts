@@ -20,6 +20,7 @@ export interface Spec extends TurboModule {
   getLatestMessage(): Promise<Object>;
   getPropositionsForSurfaces(surfaces: Array<string>): Promise<Object>;
   refreshInAppMessages(): void;
+  clearCachedPropositions(): void;
   setMessagingDelegate(): void;
   setMessageSettings(
     shouldShowMessage: boolean,

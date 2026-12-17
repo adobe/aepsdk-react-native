@@ -35,6 +35,11 @@ const refreshInAppMessages = () => {
   console.log('messages refreshed');
 };
 
+const clearCachedPropositions = () => {
+  Messaging.clearCachedPropositions();
+  console.log('cached propositions cleared');
+};
+
 const setMessagingDelegate = () => {
   Messaging.setMessagingDelegate({
     onDismiss: msg => console.log('dismissed!', msg),
@@ -145,6 +150,7 @@ function MessagingView() {
         <Text style={styles.welcome}>Messaging</Text>
         <Button title="extensionVersion()" onPress={messagingExtensionVersion} />
         <Button title="refreshInAppMessages()" onPress={refreshInAppMessages} />
+        <Button title="clearCachedPropositions()" onPress={clearCachedPropositions} />
         <Button title="setMessagingDelegate()" onPress={setMessagingDelegate} />
         <Button
           title="getPropositionsForSurfaces()"

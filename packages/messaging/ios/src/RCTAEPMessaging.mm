@@ -37,6 +37,8 @@ RCT_EXTERN_METHOD(getPropositionsForSurfaces
 
 RCT_EXTERN_METHOD(refreshInAppMessages);
 
+RCT_EXTERN_METHOD(clearCachedPropositions);
+
 RCT_EXTERN_METHOD(setMessagingDelegate);
 
 RCT_EXTERN_METHOD(setMessageSettings

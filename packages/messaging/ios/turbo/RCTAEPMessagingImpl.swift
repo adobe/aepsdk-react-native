@@ -85,6 +85,10 @@ public class RCTAEPMessagingImpl: NSObject, MessagingDelegate {
         Messaging.refreshInAppMessages()
     }
 
+    @objc public func clearCachedPropositions() {
+        Messaging.clearCachedPropositions()
+    }
+
     @objc public func setMessageSettings(shouldShowMessage: Bool, shouldSaveMessage: Bool) {
         self.shouldShowMessage = shouldShowMessage
         self.shouldSaveMessage = shouldSaveMessage

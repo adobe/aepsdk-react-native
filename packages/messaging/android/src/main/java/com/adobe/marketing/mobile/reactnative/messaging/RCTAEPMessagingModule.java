@@ -75,6 +75,11 @@ public final class RCTAEPMessagingModule extends ReactContextBaseJavaModule {
   }
 
   @ReactMethod
+  public void clearCachedPropositions() {
+    RCTAEPMessagingUtil.clearCachedPropositions();
+  }
+
+  @ReactMethod
   public void setMessagingDelegate() {
     RCTAEPMessagingUtil.setMessagingDelegate(presentationDelegate);
   }

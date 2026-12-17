@@ -109,6 +109,10 @@ RCT_EXPORT_MODULE(NativeAEPMessaging)
   [_impl refreshInAppMessages];
 }
 
+- (void)clearCachedPropositions {
+  [_impl clearCachedPropositions];
+}
+
 - (void)setMessagingDelegate {
   [_impl setMessagingDelegate];
 }
