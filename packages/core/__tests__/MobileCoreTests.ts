@@ -32,6 +32,12 @@ const mockAEPCore = {
   setLargeIconResourceID: jest.fn((_resourceID: number) => Promise.resolve()),
   setAppGroup: jest.fn((_appGroup?: string) => Promise.resolve()),
   resetIdentities: jest.fn(() => Promise.resolve()),
+  collectMessageInfo: jest.fn(),
+  collectLaunchInfo: jest.fn(),
+  configureWithFileInPath: jest.fn(),
+  configureWithFileInAssets: jest.fn(),
+  updateProfileAttributes: jest.fn(),
+  registerEventListener: jest.fn(),
   clearUpdatedConfiguration: jest.fn(() => Promise.resolve())
 };
 
@@ -167,6 +173,49 @@ describe('MobileCore', () => {
     let appGroup = 'testAppGroup';
     MobileCore.setAppGroup(appGroup);
     expect(mockAEPCore.setAppGroup).toHaveBeenCalledWith(appGroup);
+  });
+
+  it('collectMessageInfo is called with correct parameters', () => {
+    const info = { key: 'value' };
+    MobileCore.collectMessageInfo(info);
+    expect(mockAEPCore.collectMessageInfo).toHaveBeenCalledWith(info);
+  });
+
+  it('collectLaunchInfo is called with correct parameters', () => {
+    const info = { key: 'value' };
+    MobileCore.collectLaunchInfo(info);
+    expect(mockAEPCore.collectLaunchInfo).toHaveBeenCalledWith(info);
+  });
+
+  it('configureWithFileInPath is called with correct parameters', () => {
+    MobileCore.configureWithFileInPath('/path/config.json');
+    expect(mockAEPCore.configureWithFileInPath).toHaveBeenCalledWith('/path/config.json');
+  });
+
+  it('configureWithFileInAssets is called with correct parameters', () => {
+    MobileCore.configureWithFileInAssets('config.json');
+    expect(mockAEPCore.configureWithFileInAssets).toHaveBeenCalledWith('config.json');
+  });
+
+  it('updateProfileAttributes is called with correct parameters', () => {
+    const attributes = { timeZone: 'America/New_York' };
+    MobileCore.updateProfileAttributes(attributes);
+    expect(mockAEPCore.updateProfileAttributes).toHaveBeenCalledWith(attributes);
+  });
+
+  it('registerEventListener registers natively and filters events by type and source', () => {
+    const { DeviceEventEmitter } = require('react-native');
+    const callback = jest.fn();
+    const sub = MobileCore.registerEventListener('type.a', 'source.a', callback);
+    expect(mockAEPCore.registerEventListener).toHaveBeenCalledWith('type.a', 'source.a');
+
+    DeviceEventEmitter.emit('AEPCoreEvent', { eventName: 'n', eventType: 'type.a', eventSource: 'source.a', eventData: {} });
+    DeviceEventEmitter.emit('AEPCoreEvent', { eventName: 'n', eventType: 'type.b', eventSource: 'source.a', eventData: {} });
+    expect(callback).toHaveBeenCalledTimes(1);
+
+    sub.remove();
+    DeviceEventEmitter.emit('AEPCoreEvent', { eventName: 'n', eventType: 'type.a', eventSource: 'source.a', eventData: {} });
+    expect(callback).toHaveBeenCalledTimes(1);
   });
 
   it('resetIdentities is called', async () => {

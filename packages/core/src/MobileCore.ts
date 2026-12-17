@@ -10,11 +10,13 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 
+import { DeviceEventEmitter, EmitterSubscription } from 'react-native';
 import NativeAEPCore from './NativeAEPCore';
 import Event from './models/Event';
 import { LogLevel } from './models/LogLevel';
 import { PrivacyStatus } from './models/PrivacyStatus';
 import { InitOptions } from './models/InitOptions';
+import { ProfileAttributes } from './models/ProfileAttributes';
 
 interface IMobileCore {
   extensionVersion: () => Promise<string>;
@@ -36,6 +38,16 @@ interface IMobileCore {
   setLargeIconResourceID: (resourceID: number) => void;
   setAppGroup: (appGroup?: string) => void;
   resetIdentities: () => void;
+  collectMessageInfo: (messageInfo: Record<string, any>) => void;
+  collectLaunchInfo: (userInfo: Record<string, any>) => void;
+  configureWithFileInPath: (filePath: string) => void;
+  configureWithFileInAssets: (fileName: string) => void;
+  updateProfileAttributes: (attributes: ProfileAttributes) => void;
+  registerEventListener: (
+    eventType: string,
+    eventSource: string,
+    callback: (event: Event) => void
+  ) => EmitterSubscription;
   clearUpdatedConfiguration: () => void;
   initialize: (initOptions: InitOptions) => Promise<void>;
   initializeWithAppId: (appId: string) => Promise<void>;
@@ -303,6 +315,73 @@ const MobileCore: IMobileCore = {
    */
   resetIdentities() {
     RCTAEPCore.resetIdentities();
+  },
+
+  /**
+   * Collects message data for scenarios where the app is launched as a result of a notification tap.
+   * No event is dispatched if the data is empty.
+   * @param {Record<string, any>} messageInfo the data relevant to the expected use case
+   */
+  collectMessageInfo(messageInfo: Record<string, any>) {
+    RCTAEPCore.collectMessageInfo(messageInfo);
+  },
+
+  /**
+   * Collects launch data for scenarios where the app is launched as a result of a push message or
+   * deep link click-through. No event is dispatched if the data is empty.
+   * @note Android collects launch info automatically from the Activity, so this is a no-op there.
+   * @param {Record<string, any>} userInfo the data relevant to the expected use case
+   * @platform ios
+   */
+  collectLaunchInfo(userInfo: Record<string, any>) {
+    RCTAEPCore.collectLaunchInfo(userInfo);
+  },
+
+  /**
+   * Configures the SDK with a JSON configuration file at the given path.
+   * @param {string} filePath absolute path of the configuration file
+   */
+  configureWithFileInPath(filePath: string) {
+    RCTAEPCore.configureWithFileInPath(filePath);
+  },
+
+  /**
+   * Configures the SDK with a JSON configuration file bundled with the app.
+   * On Android the file is read from the assets folder; on iOS from the main bundle.
+   * @param {string} fileName name of the configuration file
+   */
+  configureWithFileInAssets(fileName: string) {
+    RCTAEPCore.configureWithFileInAssets(fileName);
+  },
+
+  /**
+   * Syncs the supplied profile attributes to the Adobe Experience Platform profile.
+   * No event is dispatched if no attributes are set.
+   * @param {ProfileAttributes} attributes the attributes to sync, e.g. { timeZone: 'America/New_York' }
+   */
+  updateProfileAttributes(attributes: ProfileAttributes) {
+    RCTAEPCore.updateProfileAttributes(attributes);
+  },
+
+  /**
+   * Registers a listener that is called for every event dispatched with the given type and source.
+   * Call `remove()` on the returned subscription to stop receiving events.
+   * @param {string} eventType the event type to listen for, e.g. "com.adobe.eventType.configuration"
+   * @param {string} eventSource the event source to listen for, e.g. "com.adobe.eventSource.responseContent"
+   * @param {function} callback called with each matching event
+   * @return {EmitterSubscription} the subscription used to stop listening
+   */
+  registerEventListener(
+    eventType: string,
+    eventSource: string,
+    callback: (event: Event) => void
+  ): EmitterSubscription {
+    RCTAEPCore.registerEventListener(eventType, eventSource);
+    return DeviceEventEmitter.addListener('AEPCoreEvent', (event: Event) => {
+      if (event?.eventType === eventType && event?.eventSource === eventSource) {
+        callback(event);
+      }
+    });
   }
 };
 

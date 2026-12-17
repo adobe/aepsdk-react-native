@@ -21,13 +21,19 @@ import com.adobe.marketing.mobile.InitOptions;
 import com.adobe.marketing.mobile.LoggingMode;
 import com.adobe.marketing.mobile.MobileCore;
 import com.adobe.marketing.mobile.MobilePrivacyStatus;
+import com.adobe.marketing.mobile.ProfileAttributes;
 import com.adobe.marketing.mobile.services.Log;
+import com.facebook.react.bridge.ReactApplicationContext;
+import com.facebook.react.modules.core.DeviceEventManagerModule;
 import com.facebook.react.bridge.Promise;
 import com.facebook.react.bridge.ReadableMap;
 import com.facebook.react.bridge.ReadableMapKeySetIterator;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
+import java.util.TimeZone;
 
 /**
  * Logic shared by the legacy bridge module ({@link RCTAEPCoreModule}) and the
@@ -36,6 +42,11 @@ import java.util.Map;
 final class RCTAEPCoreUtil {
 
     private static final String TAG = "RCTAEPCoreUtil";
+
+    static final String EVENT_LISTENER_EVENT_NAME = "AEPCoreEvent";
+
+    // MobileCore has no way to unregister a listener, so register each type/source pair only once.
+    private static final Set<String> registeredListeners = new HashSet<>();
     private static final String FAILED_TO_CONVERT_EVENT_MESSAGE = "Failed to convert map to Event";
     private static final String APP_ID_KEY = "appId";
     private static final String LIFECYCLE_ADDITIONAL_CONTEXT_DATA = "lifecycleAdditionalContextData";
@@ -234,6 +245,63 @@ final class RCTAEPCoreUtil {
 
     static void resetIdentities() {
         MobileCore.resetIdentities();
+    }
+
+    static void collectMessageInfo(final ReadableMap messageInfo) {
+        MobileCore.collectMessageInfo(RCTAEPMapUtil.toMap(messageInfo));
+    }
+
+    static void collectLaunchInfo(final String moduleName) {
+        Log.debug(moduleName, TAG, "collectLaunchInfo() cannot be invoked on Android. Launch info is collected automatically from the Activity.");
+    }
+
+    static void configureWithFileInPath(final String filePath) {
+        MobileCore.configureWithFileInPath(filePath);
+    }
+
+    static void configureWithFileInAssets(final String fileName) {
+        MobileCore.configureWithFileInAssets(fileName);
+    }
+
+    static void updateProfileAttributes(final ReadableMap attributes, final String moduleName) {
+        final ProfileAttributes.Builder builder = new ProfileAttributes.Builder();
+        if (attributes != null && attributes.hasKey("timeZone") && !attributes.isNull("timeZone")) {
+            final String timeZoneId = attributes.getString("timeZone");
+            final TimeZone timeZone = TimeZone.getTimeZone(timeZoneId);
+            // TimeZone.getTimeZone falls back to GMT for unknown ids
+            if ("GMT".equals(timeZone.getID()) && !"GMT".equals(timeZoneId)) {
+                Log.warning(moduleName, TAG, "updateProfileAttributes() unrecognized timeZone: " + timeZoneId);
+                return;
+            }
+            builder.setTimeZone(timeZone);
+        }
+        MobileCore.updateProfileAttributes(builder.build());
+    }
+
+    static void registerEventListener(final ReactApplicationContext reactContext,
+                                      final String eventType, final String eventSource) {
+        if (eventType == null || eventSource == null) {
+            return;
+        }
+
+        final String key = eventType + "|" + eventSource;
+        synchronized (registeredListeners) {
+            if (!registeredListeners.add(key)) {
+                return;
+            }
+        }
+
+        MobileCore.registerEventListener(eventType, eventSource, new AdobeCallback<Event>() {
+            @Override
+            public void call(final Event event) {
+                try {
+                    reactContext.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter.class)
+                            .emit(EVENT_LISTENER_EVENT_NAME, RCTAEPCoreDataBridge.readableMapFromEvent(event));
+                } catch (Exception e) {
+                    Log.warning(TAG, TAG, "registerEventListener: unable to deliver event, React runtime not available");
+                }
+            }
+        });
     }
 
     static void handleError(final Promise promise, final AdobeError error,

@@ -11,20 +11,8 @@ governing permissions and limitations under the License.
 */
 
 #import "RCTAEPIdentity.h"
-@import AEPIdentity;
-@import AEPCore;
-@import AEPServices;
-
-// Visitor ID Auth State
-static NSString* const AEP_VISITOR_AUTH_STATE_AUTHENTICATED = @"VISITOR_AUTH_STATE_AUTHENTICATED";
-static NSString* const AEP_VISITOR_AUTH_STATE_LOGGED_OUT = @"VISITOR_AUTH_STATE_LOGGED_OUT";
-static NSString* const AEP_VISITOR_AUTH_STATE_UNKNOWN = @"VISITOR_AUTH_STATE_UNKNOWN";
-
-// Visitor ID
-static NSString* const VISITOR_ID_ID_ORIGIN_KEY = @"idOrigin";
-static NSString* const VISITOR_ID_ID_TYPE_KEY = @"idType";
-static NSString* const VISITOR_ID_ID_KEY = @"identifier";
-static NSString* const VISITOR_ID_AUTH_STATE_KEY = @"authenticationState";
+#import "RCTAEPIdentityAdapter.h"
+#import "../Core/RCTAEPCoreAdapter.h"
 
 static NSString* const EXTENSION_NAME = @"RCTAEPIdentity";
 
@@ -35,27 +23,6 @@ static NSString* const EXTENSION_NAME = @"RCTAEPIdentity";
 #else
 #define AEP_IDENTITY_METHOD(method) - (void)method
 #endif
-
-static AEPMobileVisitorAuthState authStateFromString(NSString* authStateString) {
-    if ([authStateString isEqualToString:AEP_VISITOR_AUTH_STATE_AUTHENTICATED]) {
-           return AEPMobileVisitorAuthStateAuthenticated;
-       } else if ([authStateString isEqualToString:AEP_VISITOR_AUTH_STATE_LOGGED_OUT]) {
-           return AEPMobileVisitorAuthStateLoggedOut;
-       }
-
-       return AEPMobileVisitorAuthStateUnknown;
-}
-
-static NSString* stringFromAuthState(AEPMobileVisitorAuthState authState) {
-    switch (authState) {
-        case AEPMobileVisitorAuthStateAuthenticated:
-            return AEP_VISITOR_AUTH_STATE_AUTHENTICATED;
-        case AEPMobileVisitorAuthStateLoggedOut:
-            return AEP_VISITOR_AUTH_STATE_LOGGED_OUT;
-        default:
-            return AEP_VISITOR_AUTH_STATE_UNKNOWN;
-    }
-}
 
 @implementation RCTAEPIdentity
 
@@ -82,24 +49,24 @@ RCT_EXPORT_MODULE(NativeAEPIdentity);
 
 AEP_IDENTITY_METHOD(extensionVersion:(RCTPromiseResolveBlock)resolve
                   reject:(RCTPromiseRejectBlock)reject) {
-    resolve([AEPMobileIdentity extensionVersion]);
+    resolve([RCTAEPIdentityAdapter extensionVersion]);
 }
 
 AEP_IDENTITY_METHOD(appendVisitorInfoForURL:(NSString *)baseURL
                   resolve:(RCTPromiseResolveBlock)resolve
                   reject:(RCTPromiseRejectBlock)reject) {
-    [AEPMobileIdentity appendToUrl:[NSURL URLWithString:baseURL] completion:^(NSURL * _Nullable url, NSError * _Nullable error) {
+    [RCTAEPIdentityAdapter appendVisitorInfoForURL:baseURL completion:^(NSString * _Nullable url, NSError * _Nullable error) {
         if (error) {
             [self handleError:error rejecter:reject errorLocation:@"appendVisitorInfoForURL"];
         } else {
-            resolve(url.absoluteString);
+            resolve(url);
         }
     }];
 }
 
 AEP_IDENTITY_METHOD(getUrlVariables:(RCTPromiseResolveBlock)resolve
                   reject:(RCTPromiseRejectBlock)reject) {
-    [AEPMobileIdentity getUrlVariables:^(NSString * _Nullable variables, NSError * _Nullable error) {
+    [RCTAEPIdentityAdapter getUrlVariables:^(NSString * _Nullable variables, NSError * _Nullable error) {
         if (error) {
             [self handleError:error rejecter:reject errorLocation:@"getUrlVariables"];
         } else {
@@ -110,28 +77,18 @@ AEP_IDENTITY_METHOD(getUrlVariables:(RCTPromiseResolveBlock)resolve
 
 AEP_IDENTITY_METHOD(getIdentifiers:(RCTPromiseResolveBlock)resolve
                   reject:(RCTPromiseRejectBlock)reject) {
-    [AEPMobileIdentity getIdentifiers:^(NSArray<id<AEPIdentifiable>> * _Nullable visitorIDs, NSError * _Nullable error) {
+    [RCTAEPIdentityAdapter getIdentifiers:^(NSArray<NSDictionary *> * _Nullable visitorIDs, NSError * _Nullable error) {
         if (error) {
             [self handleError:error rejecter:reject errorLocation:@"getIdentifiers"];
         } else {
-            NSMutableArray *visitorIDArr = [NSMutableArray array];
-            for (id<AEPIdentifiable> visitorId in visitorIDs) {
-                NSMutableDictionary *visitorIdDict = [NSMutableDictionary dictionary];
-                visitorIdDict[VISITOR_ID_ID_ORIGIN_KEY] = visitorId.origin;
-                visitorIdDict[VISITOR_ID_ID_TYPE_KEY] = visitorId.type;
-                visitorIdDict[VISITOR_ID_ID_KEY] = visitorId.identifier;
-                visitorIdDict[VISITOR_ID_AUTH_STATE_KEY] = stringFromAuthState(visitorId.authenticationState);
-                [visitorIDArr addObject:visitorIdDict];
-            }
-
-            resolve(visitorIDArr);
+            resolve(visitorIDs);
         }
     }];
 }
 
 AEP_IDENTITY_METHOD(getExperienceCloudId:(RCTPromiseResolveBlock)resolve
                   reject:(RCTPromiseRejectBlock)reject) {
-    [AEPMobileIdentity getExperienceCloudId:^(NSString * _Nullable experienceCloudId, NSError * _Nullable error) {
+    [RCTAEPIdentityAdapter getExperienceCloudId:^(NSString * _Nullable experienceCloudId, NSError * _Nullable error) {
         if (error) {
             [self handleError:error rejecter:reject errorLocation:@"getExperienceCloudId"];
         } else {
@@ -143,16 +100,16 @@ AEP_IDENTITY_METHOD(getExperienceCloudId:(RCTPromiseResolveBlock)resolve
 AEP_IDENTITY_METHOD(syncIdentifier:(NSString *)identifierType
             identifier:(NSString *)identifier
             authenticationState:(NSString *)authenticationState) {
-    [AEPMobileIdentity syncIdentifierWithType:identifierType identifier:identifier authenticationState:authStateFromString(authenticationState)];
+    [RCTAEPIdentityAdapter syncIdentifier:identifierType identifier:identifier authenticationState:authenticationState];
 }
 
 AEP_IDENTITY_METHOD(syncIdentifiers:(NSDictionary *)identifiers) {
-    [AEPMobileIdentity syncIdentifiers:identifiers];
+    [RCTAEPIdentityAdapter syncIdentifiers:identifiers];
 }
 
 AEP_IDENTITY_METHOD(syncIdentifiersWithAuthState:(nullable NSDictionary *)identifiers
                   authenticationState:(NSString *)authenticationState) {
-    [AEPMobileIdentity syncIdentifiers:identifiers authenticationState:authStateFromString(authenticationState)];
+    [RCTAEPIdentityAdapter syncIdentifiers:identifiers authenticationState:authenticationState];
 }
 
 #pragma mark - Helper methods
@@ -165,8 +122,8 @@ AEP_IDENTITY_METHOD(syncIdentifiersWithAuthState:(nullable NSDictionary *)identi
          return;
      }
 
-     if (error && error.code != AEPErrorNone) {
-        if (error.code == AEPErrorCallbackTimeout) {
+     if (error && ![RCTAEPCoreAdapter isNoneError:error]) {
+        if ([RCTAEPCoreAdapter isCallbackTimeoutError:error]) {
             reject(EXTENSION_NAME, errorTimeOut, error);
         }else {
             reject(EXTENSION_NAME, errorUnexpected, error);
