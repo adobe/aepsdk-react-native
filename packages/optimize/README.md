@@ -134,8 +134,13 @@ This API returns the cached propositions for the provided DecisionScopes from th
 **Syntax**
 
 ```typescript
-getPropositions(decisionScopes: Array<DecisionScope>): Promise<Map<string, Proposition>>
+getPropositions(
+  decisionScopes: Array<DecisionScope>,
+  timeoutSeconds?: number
+): Promise<Map<string, Proposition>>
 ```
+
+`timeoutSeconds` is optional and sets how long (in seconds) to wait for the response; the SDK default is used when omitted. Requires AEPOptimize iOS 5.2.0+ and Optimize Android 3.2.2+.
 
 **Example**
 
@@ -190,7 +195,8 @@ updatePropositions(
   xdm?: Map<string, any>, 
   data?: Map<string, any>,
   onSuccess?: (response: Map<string, Proposition>) => void,
-  onError?: (error: AEPOptimizeError) => void
+  onError?: (error: AEPOptimizeError) => void,
+  timeoutSeconds?: number
 )
 ```
 
@@ -200,6 +206,7 @@ updatePropositions(
 - `data`: Optional free-form data to be sent in the personalization query request  
 - `onSuccess`: Optional callback function called when propositions are successfully updated
 - `onError`: Optional callback function called when an error occurs during the update
+- `timeoutSeconds`: Optional timeout in seconds for the request; the SDK default is used when omitted
 
 **Example**
 
@@ -373,6 +380,20 @@ module.exports = class Proposition {
 };
 ```
 
+### OfferType
+
+Enum of the supported Offer types, exposed through `Offer.type` (derived from the Offer `format`).
+
+```typescript
+enum OfferType {
+  UNKNOWN = 'UNKNOWN',
+  JSON = 'JSON',
+  TEXT = 'TEXT',
+  HTML = 'HTML',
+  IMAGE = 'IMAGE',
+}
+```
+
 ### Offer
 
 This class represents the proposition option received from the decisioning services, upon a personalization query to the Experience Edge network.
@@ -399,6 +420,11 @@ module.exports = class Offer {
 
   get characteristics(): Map<string, any> {
     return this.data["characteristics"];
+  }
+
+  // Derived from `format`: OfferType.JSON | TEXT | HTML | IMAGE | UNKNOWN
+  get type(): OfferType {
+    // ...
   }
 
   constructor(eventData: OfferEventData) {

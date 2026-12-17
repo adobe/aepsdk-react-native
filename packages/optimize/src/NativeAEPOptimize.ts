@@ -22,6 +22,15 @@ export interface Spec extends TurboModule {
     onSuccess?: (propositions: Object) => void,
     onError?: (error: Object) => void
   ): void;
+  getPropositionsWithTimeout(decisionScopeNames: Array<string>, timeoutSeconds: number): Promise<Object>;
+  updatePropositionsWithTimeout(
+    decisionScopeNames: Array<string>,
+    xdm: Object | undefined,
+    data: Object | undefined,
+    timeoutSeconds: number,
+    onSuccess?: (propositions: Object) => void,
+    onError?: (error: Object) => void
+  ): void;
   onPropositionsUpdate(): void;
   multipleOffersDisplayed(offersArray: Array<Object>): void;
   multipleOffersGenerateDisplayInteractionXdm(offersArray: Array<Object>): Promise<Object>;

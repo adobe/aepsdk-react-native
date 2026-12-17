@@ -130,6 +130,58 @@ AEP_OPTIMIZE_METHOD(updatePropositions:(NSArray *)decisionScopeNames
   }];
 }
 
+AEP_OPTIMIZE_METHOD(getPropositionsWithTimeout:(NSArray *)decisionScopeNames
+          timeoutSeconds:(double)timeoutSeconds
+                 resolve:(RCTPromiseResolveBlock)resolve
+                  reject:(RCTPromiseRejectBlock)reject)
+{
+  [AEPLog traceWithLabel:TAG message:@"getPropositionsWithTimeout is called."];
+  NSArray<AEPDecisionScope *> *decisionScopesArray =
+      [self createDecisionScopesArray:decisionScopeNames];
+  [AEPMobileOptimize
+      getPropositions:decisionScopesArray
+              timeout:timeoutSeconds
+           completion:^(NSDictionary<AEPDecisionScope *, AEPOptimizeProposition *>
+                            *decisionScopePropositionDict,
+                        NSError *error) {
+             if (error) {
+               reject([NSString stringWithFormat:@"%ld", (long)error.code],
+                      error.description, nil);
+             } else {
+               [self cachePropositions:decisionScopePropositionDict];
+               resolve([self createCallbackResponse:decisionScopePropositionDict]);
+             }
+           }];
+}
+
+AEP_OPTIMIZE_METHOD(updatePropositionsWithTimeout:(NSArray *)decisionScopeNames
+                       xdm:(NSDictionary *)xdm
+                      data:(NSDictionary *)data
+            timeoutSeconds:(double)timeoutSeconds
+                 onSuccess:(RCTResponseSenderBlock)onSuccess
+                   onError:(RCTResponseSenderBlock)onError)
+{
+  [AEPLog traceWithLabel:TAG message:@"updatePropositionsWithTimeout is called."];
+  NSArray<AEPDecisionScope *> *scopes = [self createDecisionScopesArray:decisionScopeNames];
+  // The generated ObjC selector labels are swapped by the native SDK:
+  // `timeout:` takes the data dictionary and `andData:` takes the interval.
+  [AEPMobileOptimize updatePropositions:scopes
+                                withXdm:xdm
+                                timeout:data
+                                andData:timeoutSeconds
+                             completion:^(NSDictionary<AEPDecisionScope *, AEPOptimizeProposition *> *decisionScopePropositionDict, NSError *error) {
+      if (error) {
+          NSDictionary *errorDict = [self convertNSErrorToOptimizeErrorDict:error];
+          if (onError != nil) { onError(@[errorDict]); }
+      }
+      if (decisionScopePropositionDict) {
+          [self cachePropositions:decisionScopePropositionDict];
+          NSDictionary *propositions = [self createCallbackResponse:decisionScopePropositionDict];
+          if (onSuccess != nil) { onSuccess(@[propositions]); }
+      }
+  }];
+}
+
 AEP_OPTIMIZE_METHOD(onPropositionsUpdate)
 {
   [AEPLog traceWithLabel:TAG message:@"onPropositionsUpdate is called."];

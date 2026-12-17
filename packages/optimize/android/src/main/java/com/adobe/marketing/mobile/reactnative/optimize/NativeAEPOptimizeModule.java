@@ -73,6 +73,53 @@ public class NativeAEPOptimizeModule extends NativeAEPOptimizeSpec {
     }
 
     @Override
+    public void getPropositionsWithTimeout(ReadableArray decisionScopesArray, double timeoutSeconds, Promise promise) {
+        List<DecisionScope> decisionScopeList = RCTAEPOptimizeUtil.createDecisionScopes(decisionScopesArray);
+        Optimize.getPropositions(decisionScopeList, timeoutSeconds, new AdobeCallbackWithError<Map<DecisionScope, OptimizeProposition>>() {
+            @Override
+            public void fail(AdobeError adobeError) {
+                promise.reject(String.valueOf(adobeError.getErrorCode()), adobeError.getErrorName());
+            }
+
+            @Override
+            public void call(Map<DecisionScope, OptimizeProposition> decisionScopePropositionMap) {
+                RCTAEPOptimizeUtil.cachePropositionOffers(decisionScopePropositionMap, propositionCache);
+                promise.resolve(RCTAEPOptimizeUtil.createCallbackResponse(decisionScopePropositionMap));
+            }
+        });
+    }
+
+    @Override
+    public void updatePropositionsWithTimeout(
+            ReadableArray decisionScopesArray,
+            @Nullable ReadableMap xdm,
+            @Nullable ReadableMap data,
+            double timeoutSeconds,
+            @Nullable Callback successCallback,
+            @Nullable Callback errorCallback) {
+        List<DecisionScope> decisionScopeList = RCTAEPOptimizeUtil.createDecisionScopes(decisionScopesArray);
+        Map<String, Object> mapXdm = xdm != null ? RCTAEPOptimizeUtil.convertReadableMapToMap(xdm) : Collections.<String, Object>emptyMap();
+        Map<String, Object> mapData = data != null ? RCTAEPOptimizeUtil.convertReadableMapToMap(data) : Collections.<String, Object>emptyMap();
+
+        Optimize.updatePropositions(decisionScopeList, mapXdm, mapData, timeoutSeconds, new AdobeCallbackWithOptimizeError<Map<DecisionScope, OptimizeProposition>>() {
+            @Override
+            public void fail(AEPOptimizeError adobeError) {
+                if (errorCallback != null) {
+                    errorCallback.invoke(RCTAEPOptimizeUtil.convertAEPOptimizeErrorToWritableMap(adobeError));
+                }
+            }
+
+            @Override
+            public void call(Map<DecisionScope, OptimizeProposition> decisionScopePropositionMap) {
+                RCTAEPOptimizeUtil.cachePropositionOffers(decisionScopePropositionMap, propositionCache);
+                if (successCallback != null) {
+                    successCallback.invoke(RCTAEPOptimizeUtil.createCallbackResponse(decisionScopePropositionMap));
+                }
+            }
+        });
+    }
+
+    @Override
     public void getPropositions(ReadableArray decisionScopesArray, Promise promise) {
         List<DecisionScope> decisionScopeList = RCTAEPOptimizeUtil.createDecisionScopes(decisionScopesArray);
         Optimize.getPropositions(decisionScopeList, new AdobeCallbackWithError<Map<DecisionScope, OptimizeProposition>>() {

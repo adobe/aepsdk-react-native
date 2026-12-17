@@ -17,7 +17,7 @@ jest.mock('../src/NativeAEPOptimize', () => {
 });
 
 import { NativeModules } from 'react-native';
-import { Optimize, Proposition, DecisionScope, Offer } from '../src';
+import { Optimize, Proposition, DecisionScope, Offer, OfferType } from '../src';
 import offerJson from './offer.json';
 import propositionJson from './proposition.json';
 
@@ -45,6 +45,29 @@ describe('Optimize', () => {
     );
     await Optimize.clearCachedPropositions();
     expect(spy).toHaveBeenCalledWith();
+  });
+
+  it('AEPOptimize getPropositions with timeout calls the timeout variant', async () => {
+    const spy = jest.spyOn(NativeModules.AEPOptimize, 'getPropositionsWithTimeout');
+    const decisionScopes = [new DecisionScope('abc')];
+    await Optimize.getPropositions(decisionScopes, 5);
+    expect(spy).toHaveBeenCalledWith(['abc'], 5);
+  });
+
+  it('AEPOptimize updatePropositions with timeout calls the timeout variant', () => {
+    const spy = jest.spyOn(NativeModules.AEPOptimize, 'updatePropositionsWithTimeout');
+    const decisionScopes = [new DecisionScope('abc')];
+    Optimize.updatePropositions(decisionScopes, undefined, undefined, undefined, undefined, 7);
+    expect(spy).toHaveBeenCalledWith(['abc'], undefined, undefined, 7, expect.any(Function), expect.any(Function));
+  });
+
+  it('Offer.type maps format to OfferType', () => {
+    const make = (format: string) => new Offer({ ...(offerJson as any), data: { ...(offerJson as any).data, format } });
+    expect(make('application/json').type).toBe(OfferType.JSON);
+    expect(make('text/plain').type).toBe(OfferType.TEXT);
+    expect(make('text/html').type).toBe(OfferType.HTML);
+    expect(make('image/png').type).toBe(OfferType.IMAGE);
+    expect(make('foo/bar').type).toBe(OfferType.UNKNOWN);
   });
 
   it('AEPOptimize getPropositions is called', async () => {

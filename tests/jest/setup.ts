@@ -32,6 +32,10 @@ jest.doMock('react-native', () => {
         })
     ),
     updatePropositions: jest.fn(),
+    getPropositionsWithTimeout: jest.fn(
+      () => new Promise((resolve) => resolve({}))
+    ),
+    updatePropositionsWithTimeout: jest.fn(),
     offerDisplayed: jest.fn(),
     offerTapped: jest.fn(),
     generateDisplayInteractionXdm: jest.fn(
