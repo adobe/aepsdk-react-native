@@ -63,4 +63,9 @@ public class RCTAEPPlacesModule extends ReactContextBaseJavaModule {
   public void setAuthorizationStatus(String authStatus) {
     RCTAEPPlacesUtil.setAuthorizationStatus(authStatus);
   }
+
+  @ReactMethod
+  public void setAccuracyAuthorization(String accuracy) {
+    RCTAEPPlacesUtil.setAccuracyAuthorization(accuracy);
+  }
 }

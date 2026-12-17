@@ -19,7 +19,8 @@ jest.mock('../src/NativeAEPPlaces', () => ({
     getCurrentPointsOfInterest: jest.fn().mockResolvedValue([]),
     getLastKnownLocation: jest.fn().mockResolvedValue({}),
     clear: jest.fn(),
-    setAuthorizationStatus: jest.fn()
+    setAuthorizationStatus: jest.fn(),
+    setAccuracyAuthorization: jest.fn()
   }
 }));
 
@@ -27,8 +28,10 @@ import NativeAEPPlaces from '../src/NativeAEPPlaces';
 import {
   Places,
   PlacesGeofence,
+  PlacesAccuracyAuthorization,
   PlacesGeofenceTransitionType,
-  PlacesLocation
+  PlacesLocation,
+  PlacesQueryResponseCode
 } from '../src';
 
 describe('Places', () => {
@@ -74,5 +77,26 @@ describe('Places', () => {
     const spy = jest.spyOn(NativeAEPPlaces as any, 'setAuthorizationStatus');
     await Places.setAuthorizationStatus();
     expect(spy).toHaveBeenCalled();
+  });
+
+  test('setAccuracyAuthorization is forwarded on iOS and ignored on Android', () => {
+    const spy = jest.spyOn(NativeAEPPlaces as any, 'setAccuracyAuthorization');
+    const { Platform } = require('react-native');
+    const original = Platform.OS;
+    Platform.OS = 'ios';
+    Places.setAccuracyAuthorization(PlacesAccuracyAuthorization.REDUCED);
+    expect(spy).toHaveBeenCalledWith(PlacesAccuracyAuthorization.REDUCED);
+    spy.mockClear();
+    Platform.OS = 'android';
+    Places.setAccuracyAuthorization(PlacesAccuracyAuthorization.FULL);
+    expect(spy).not.toHaveBeenCalled();
+    Platform.OS = original;
+  });
+
+  test('PlacesQueryResponseCode values match the native codes', () => {
+    expect(PlacesQueryResponseCode.OK).toBe(0);
+    expect(PlacesQueryResponseCode.INVALID_LATLONG_ERROR).toBe(3);
+    expect(PlacesQueryResponseCode.PRIVACY_OPTED_OUT).toBe(6);
+    expect(PlacesQueryResponseCode.UNKNOWN_ERROR).toBe(7);
   });
 });

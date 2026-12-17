@@ -42,7 +42,8 @@ final class RCTAEPPlacesUtil {
     }, new AdobeCallback<PlacesRequestError>() {
       @Override
       public void call(PlacesRequestError placesRequestError) {
-        promise.reject(String.valueOf(placesRequestError.getValue()), placesRequestError.name());
+        // ordinal() matches the JS PlacesQueryResponseCode enum (getValue() reports 6 for both PRIVACY_OPTED_OUT and UNKNOWN_ERROR)
+        promise.reject(String.valueOf(placesRequestError.ordinal()), placesRequestError.name());
       }
     });
   }
@@ -76,4 +77,7 @@ final class RCTAEPPlacesUtil {
   static void setAuthorizationStatus(final String authStatus) {
     Places.setAuthorizationStatus(RCTAEPPlacesDataBridge.placesAuthorizationStatusFromString(authStatus));
   }
+
+  /** Accuracy authorization is an iOS 14+ concept; there is no Android equivalent. */
+  static void setAccuracyAuthorization(final String accuracy) {}
 }

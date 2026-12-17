@@ -60,6 +60,16 @@ AEP_PLACES_METHOD(setAuthorizationStatus:(NSString *)authStatus) {
                                               authStatusFromString:authStatus]];
 }
 
+AEP_PLACES_METHOD(setAccuracyAuthorization:(NSString *)accuracy) {
+  if (@available(iOS 14, *)) {
+    CLAccuracyAuthorization value =
+        [accuracy isEqualToString:@"PLACES_ACCURACY_AUTHORIZATION_REDUCED"]
+            ? CLAccuracyAuthorizationReducedAccuracy
+            : CLAccuracyAuthorizationFullAccuracy;
+    [AEPMobilePlaces setAccuracyAuthorization:value];
+  }
+}
+
 AEP_PLACES_METHOD(getNearbyPointsOfInterest:(NSDictionary *)locationDict
                   limit:(double)limit
                   resolve:(RCTPromiseResolveBlock)resolve
@@ -70,6 +80,15 @@ AEP_PLACES_METHOD(getNearbyPointsOfInterest:(NSDictionary *)locationDict
                           limit:(int)limit
                        callback:^(NSArray<AEPPlacesPoi *> *_Nonnull nearbyPoi,
                                   enum AEPPlacesQueryResponseCode code) {
+                         if ((NSInteger)code != 0) {
+                           // Names mirror the JS PlacesQueryResponseCode enum.
+                           NSArray *names = @[@"OK", @"CONNECTIVITY_ERROR", @"SERVER_RESPONSE_ERROR", @"INVALID_LATLONG_ERROR", @"CONFIGURATION_ERROR", @"QUERY_SERVICE_UNAVAILABLE", @"PRIVACY_OPTED_OUT", @"UNKNOWN_ERROR"];
+                           NSInteger index = (NSInteger)code;
+                           reject([NSString stringWithFormat:@"%ld", (long)index],
+                                  index < (NSInteger)names.count ? names[index] : @"UNKNOWN_ERROR",
+                                  nil);
+                           return;
+                         }
                          NSMutableArray *poiArray = [NSMutableArray array];
                          for (AEPPlacesPoi *poi in nearbyPoi) {
                            [poiArray addObject:[RCTAEPPlacesDataBridge

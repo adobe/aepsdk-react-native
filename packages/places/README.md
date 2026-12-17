@@ -171,3 +171,43 @@ Places.setAuthorizationStatus(PlacesAuthStatus.RESTRICTED);
 Places.setAuthorizationStatus(PlacesAuthStatus.WHEN_IN_USE);
 Places.setAuthorizationStatus(PlacesAuthStatus.UNKNOWN);
 ```
+
+- #### setAccuracyAuthorization
+
+Sets the accuracy authorization in the Places extension (iOS 14+ only; a no-op on Android). The value is stored in the Places shared state for reference only and does not change the device's actual location accuracy authorization.
+
+**Syntax**
+
+```typescript
+setAccuracyAuthorization(accuracy: PlacesAccuracyAuthorization): void;
+```
+
+**Example**
+
+```typescript
+Places.setAccuracyAuthorization(PlacesAccuracyAuthorization.FULL);
+Places.setAccuracyAuthorization(PlacesAccuracyAuthorization.REDUCED);
+```
+
+- #### PlacesQueryResponseCode
+
+`getNearbyPointsOfInterest` rejects when the query fails. The rejection `code` is the string form of a `PlacesQueryResponseCode` value and `message` is its name.
+
+```typescript
+Places.getNearbyPointsOfInterest(location, 10).catch(error => {
+  if (Number(error.code) === PlacesQueryResponseCode.PRIVACY_OPTED_OUT) { /* ... */ }
+});
+```
+
+| Name | Value |
+| --- | --- |
+| OK | 0 |
+| CONNECTIVITY_ERROR | 1 |
+| SERVER_RESPONSE_ERROR | 2 |
+| INVALID_LATLONG_ERROR | 3 |
+| CONFIGURATION_ERROR | 4 |
+| QUERY_SERVICE_UNAVAILABLE | 5 |
+| PRIVACY_OPTED_OUT | 6 |
+| UNKNOWN_ERROR | 7 |
+
+> `processGeofenceEvent(GeofencingEvent)` (Android only) is not exposed because it takes a Google Play Services `GeofencingEvent`, which cannot be passed from JavaScript. Use `processGeofence` instead.
