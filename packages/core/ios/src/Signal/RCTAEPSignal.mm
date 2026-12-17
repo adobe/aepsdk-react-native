@@ -11,8 +11,7 @@ governing permissions and limitations under the License.
 */
 
 #import "RCTAEPSignal.h"
-@import AEPSignal;
-@import AEPCore;
+#import "RCTAEPSignalAdapter.h"
 
 #if USE_INTEROP_ROOT && !RCT_NEW_ARCH_ENABLED
 #define AEP_SIGNAL_METHOD(method) RCT_EXPORT_METHOD(method)
@@ -43,7 +42,7 @@ RCT_EXPORT_MODULE(NativeAEPSignal);
 
 AEP_SIGNAL_METHOD(extensionVersion:(RCTPromiseResolveBlock)resolve
                   reject:(RCTPromiseRejectBlock)reject) {
-    resolve([AEPMobileSignal extensionVersion]);
+    resolve([RCTAEPSignalAdapter extensionVersion]);
 }
 
 @end

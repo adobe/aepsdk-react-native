@@ -1,0 +1,12 @@
+node_modules/
+.bundle/
+vendor/
+.xcode.env.local
+ios/Pods/
+ios/build/
+ios/ReactNativeSPM/
+ios/*.xcworkspace/xcuserdata/
+ios/*.xcodeproj/xcuserdata/
+ios/*.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/
+DerivedData/
+*.log

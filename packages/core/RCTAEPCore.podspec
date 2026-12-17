@@ -31,7 +31,7 @@ Pod::Spec.new do |s|
 
   s.pod_target_xcconfig = {
     "CLANG_ENABLE_MODULES" => "YES",
-    "OTHER_CPLUSPLUSFLAGS" => "$(inherited) -fcxx-modules -include $(PODS_TARGET_SRCROOT)/ios/RCTAEPCoreCppPrefix.h",
+    "OTHER_CPLUSPLUSFLAGS" => "$(inherited) -include $(PODS_TARGET_SRCROOT)/ios/RCTAEPCoreCppPrefix.h",
     "HEADER_SEARCH_PATHS" => "$(inherited) \"$(PODS_ROOT)/RCT-Folly\" \"$(PODS_ROOT)/DoubleConversion\" \"$(PODS_ROOT)/fmt/include\" \"$(PODS_CONFIGURATION_BUILD_DIR)/React-jsinspector/jsinspector_modern.framework/Headers\" \"$(PODS_ROOT)/../build/generated/ios\" \"$(PODS_ROOT)/../build/generated/ios/ReactCodegen\" \"$(PODS_ROOT)/Headers/Public/ReactCodegen\"",
     "GCC_PREPROCESSOR_DEFINITIONS" => "$(inherited) USE_INTEROP_ROOT=#{use_interop_root}"
   }

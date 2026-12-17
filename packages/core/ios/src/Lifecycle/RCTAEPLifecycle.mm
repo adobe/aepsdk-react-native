@@ -11,8 +11,7 @@ governing permissions and limitations under the License.
 */
 
 #import "RCTAEPLifecycle.h"
-@import AEPCore;
-@import AEPLifecycle;
+#import "RCTAEPLifecycleAdapter.h"
 
 #if USE_INTEROP_ROOT && !RCT_NEW_ARCH_ENABLED
 #define AEP_LIFECYCLE_METHOD(method) RCT_EXPORT_METHOD(method)
@@ -43,15 +42,15 @@ RCT_EXPORT_MODULE(NativeAEPLifecycle);
 
 AEP_LIFECYCLE_METHOD(extensionVersion:(RCTPromiseResolveBlock)resolve
                   reject:(RCTPromiseRejectBlock)reject) {
-    resolve([AEPMobileLifecycle extensionVersion]);
+    resolve([RCTAEPLifecycleAdapter extensionVersion]);
 }
 
 AEP_LIFECYCLE_METHOD(lifecycleStart:(NSDictionary *)additionalContextData) {
-    [AEPMobileCore lifecycleStart:additionalContextData];
+    [RCTAEPLifecycleAdapter lifecycleStart:additionalContextData];
 }
 
 AEP_LIFECYCLE_METHOD(lifecyclePause) {
-    [AEPMobileCore lifecyclePause];
+    [RCTAEPLifecycleAdapter lifecyclePause];
 }
 
 @end
