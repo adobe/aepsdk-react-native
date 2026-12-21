@@ -16,7 +16,7 @@ import {
   DecisionScope,
   Proposition,
 } from '@adobe/react-native-aepoptimize';
-import {WebView} from 'react-native-webview';
+import {HtmlView} from 'aep-html-view';
 import styles from '../styles/styles';
 import {
   Button,
@@ -112,23 +112,45 @@ export default ({navigation}: any) => {
     setVersion(version);
   };
 
+    // Sent one after the other: an ODE-0001-404 for an unknown ODE scope fails every in-flight update on Android,
+  // which would drop the Target mbox offer.
+  const odeScopes = [
+    decisionScopeText,
+    decisionScopeImage,
+    decisionScopeHtml,
+    decisionScopeJson,
+  ];
+
+  const updateTargetThenOde = (onTargetDone?: (response?: any, error?: any) => void) => {
+    const updateOde = () => Optimize.updatePropositions(odeScopes);
+    Optimize.updatePropositions(
+      [decisionScopeTargetMbox],
+      undefined,
+      undefined,
+      (response: Map<string, Proposition>) => {
+        onTargetDone?.(response);
+        updateOde();
+      },
+      (error: any) => {
+        onTargetDone?.(undefined, error);
+        updateOde();
+      },
+    );
+  };
+
   const updatePropositions = () => {
-    Optimize.updatePropositions(decisionScopes);
+    updateTargetThenOde();
     console.log('Updated Propositions');
   };
 
   const updatePropositionsWithCallback = () => {
-    Optimize.updatePropositions(
-      decisionScopes,
-      undefined,
-      undefined,
-      (response: Map<string, Proposition>) => {
-        console.log('updatePropositions onSuccess:', response);
-      },
-      (error: any) => {
+    updateTargetThenOde((response, error) => {
+      if (error) {
         console.log('updatePropositions onError:', error);
-      },
-    );
+      } else {
+        console.log('updatePropositions onSuccess:', response);
+      }
+    });
   };
 
   const displayTargetOffer = () => {
@@ -250,11 +272,7 @@ export default ({navigation}: any) => {
               targetProposition?.items[0].tapped(targetProposition);
             }}>
             <View style={{width: width, height: 150}}>
-              <WebView
-                textZoom={100}
-                originWhitelist={['*']}
-                source={{html: targetProposition.items[0].content}}
-              />
+              <HtmlView html={targetProposition.items[0].content} />
             </View>
           </TouchableOpacity>
         );
@@ -269,6 +287,9 @@ export default ({navigation}: any) => {
     hint: {fontSize: 11, color: '#666', marginBottom: 4, alignSelf: 'flex-start'},
     divider: {height: 1, backgroundColor: '#ddd', marginVertical: 8, width: width - 32},
   });
+
+  // Sized to fit every row (5 headers x 50 + 5 rows x 200) so the outer ScrollView scrolls; a nested scrolling list can't be reached on Android.
+  const LIST_HEIGHT = 5 * 50 + 5 * 200;
 
   const layoutProvider = useMemo(
     () =>
@@ -362,14 +383,12 @@ export default ({navigation}: any) => {
                 htmlProposition?.items[0].tapped(htmlProposition);
               }}>
               <View style={{width: width, height: 150}}>
-                <WebView
-                  textZoom={100}
-                  originWhitelist={['*']}
-                  source={{
-                    html: htmlProposition?.items?.[0]
+                <HtmlView
+                  html={
+                    htmlProposition?.items?.[0]
                       ? htmlProposition.items[0].content
-                      : defaultPropositions.htmlProposition,
-                  }}
+                      : defaultPropositions.htmlProposition
+                  }
                 />
               </View>
             </TouchableOpacity>
@@ -505,10 +524,11 @@ export default ({navigation}: any) => {
       </Text>
       <Text style={styles.welcome}>Personalized Offers</Text>
       {width > 0 ? (
-        <View style={{width, height: 300}}>
+        <View style={{width, height: LIST_HEIGHT}}>
           <RecyclerListView
             key={listKey}
             style={{flex: 1}}
+            scrollViewProps={{scrollEnabled: false}}
             layoutProvider={layoutProvider}
             dataProvider={getContent()}
             rowRenderer={rowRenderer}

@@ -17,6 +17,7 @@ const config = {
     // Watch specific directories needed for resolution
     watchFolders: [
         path.resolve(monorepoRoot, 'packages'),          // AEP SDK packages
+        path.resolve(monorepoRoot, 'apps/shared'),       // Shared sample-app components
         path.resolve(monorepoRoot, 'node_modules'),       // Root node_modules (hoisted deps)
     ],
 

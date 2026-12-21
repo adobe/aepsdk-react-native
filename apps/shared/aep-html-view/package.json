@@ -1,0 +1,17 @@
+{
+  "name": "aep-html-view",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sample-app-only native view that renders an HTML string. Replaces react-native-webview.",
+  "license": "Apache-2.0",
+  "main": "src/index.tsx",
+  "types": "src/index.tsx",
+  "react-native": "src/index.tsx",
+  "peerDependencies": {
+    "react": "*",
+    "react-native": "*"
+  },
+  "swiftpmConfig": {
+    "name": "AEPHtmlView"
+  }
+}
