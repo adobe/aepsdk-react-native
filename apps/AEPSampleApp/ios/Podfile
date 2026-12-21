@@ -16,13 +16,16 @@ podfile_properties = JSON.parse(File.read(File.join(__dir__, 'Podfile.properties
 new_arch_enabled = podfile_properties.fetch('newArchEnabled', 'true') == 'true'
 ENV['RCT_NEW_ARCH_ENABLED'] = new_arch_enabled ? '1' : '0'
 
+prepare_react_native_project!
 
 # Required for AEP SDK with New Architecture - use static frameworks
 # This prevents C++ module import errors during the build process
 use_frameworks! :linkage => :static
 
 target 'aepsampleapp' do
+  config = use_native_modules!
 
+  use_react_native!(
     :path => config[:reactNativePath],
     # An absolute path to your application root.
     :app_path => "#{Pod::Config.instance.installation_root}/..",
