@@ -36,5 +36,8 @@
   },
   "installConfig": {
     "hoistingLimits": "dependencies"
+  },
+  "swiftpmConfig": {
+    "name": "RCTAEPEdge"
   }
 }

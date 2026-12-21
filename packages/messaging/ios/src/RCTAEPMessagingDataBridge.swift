@@ -11,6 +11,7 @@
 */
 
 import AEPMessaging
+import Foundation
 
 public class RCTAEPMessagingDataBridge: NSObject {
     static func transformToMessage(message: Message) -> [String: Any] {
