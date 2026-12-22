@@ -38,6 +38,12 @@ This repository is a monorepo and contains a collection of React Native modules 
 
 Requires React Native (0.83.0 and above)
 
+- Android
+
+The Android libraries default to compile SDK 37 and target SDK 37 when the root Android project does not define them. They use the root `compileSdk` or `compileSdkVersion` and `targetSdkVersion` properties when present. If both compile SDK properties are defined, keep their values consistent. The application's own target SDK controls Android runtime compatibility behavior.
+
+The fallback requires the Android 37 SDK platform. With AGP 9, an app compiling with a lower SDK can fail AAR metadata checks if the libraries fall back to 37. Set a compatible compile SDK in the root project's `ext` block as well as in the app, and verify that the selected SDK satisfies the native dependencies' minimum compile SDK requirements.
+
 - Xcode
 
 To submit iOS apps to the App Store, you must build them using Xcode 15 or later, as required by [Apple](https://developer.apple.com/ios/submit/).
