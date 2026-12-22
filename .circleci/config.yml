@@ -4,7 +4,6 @@ version: 2.1
 orbs:
   macos: circleci/macos@2.4.1
   node: circleci/node@7.1.0
-  rn: react-native-community/react-native@7.4.0
 
 jobs:
   unit-test:
@@ -61,13 +60,41 @@ jobs:
         command: yarn test --watchAll=false --runInBand
 
   build-sample-app-android:
-    executor:
-      name: rn/linux_android
-      build_image_version: v13.0
-      resource_class: large
+    macos:
+      xcode: 26.4.1
+    resource_class: m4pro.medium
 
     steps:
     - checkout
+
+    - node/install:
+        node-version: '22.12.0'
+
+    - run: &install-android-sdk-and-java
+        name: Install Android SDK and Java
+        no_output_timeout: 20m
+        command: |
+          java_archive=$(mktemp -t zulu-jdk17.XXXXXX)
+          curl -fsSL --retry 3 https://cdn.azul.com/zulu/bin/zulu17.52.17-ca-jdk17.0.12-macosx_aarch64.tar.gz -o "$java_archive"
+          echo "459de135040513eb294d3f651472e39a4a254a4a470e0d87beba3ac62eee370c  $java_archive" | shasum -a 256 -c -
+          mkdir -p "$HOME/.jdks"
+          tar -xzf "$java_archive" -C "$HOME/.jdks"
+          rm "$java_archive"
+          java_home="$HOME/.jdks/zulu17.52.17-ca-jdk17.0.12-macosx_aarch64/zulu-17.jdk/Contents/Home"
+          "$java_home/bin/java" -version
+          if ! brew list --cask android-commandlinetools >/dev/null 2>&1; then
+            brew install --cask android-commandlinetools
+          fi
+          echo "export JAVA_HOME=\"$java_home\"" >> "$BASH_ENV"
+          echo 'export ANDROID_HOME="$HOME/Library/Android/sdk"' >> "$BASH_ENV"
+          echo 'export ANDROID_SDK_ROOT="$ANDROID_HOME"' >> "$BASH_ENV"
+          echo 'export PATH="$ANDROID_HOME/platform-tools:$PATH"' >> "$BASH_ENV"
+          source "$BASH_ENV"
+          mkdir -p "$ANDROID_HOME"
+          set +o pipefail
+          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses > /dev/null
+          set -o pipefail
+          sdkmanager --sdk_root="$ANDROID_HOME" "platform-tools"
 
     - run:
         name: Enable Corepack
@@ -75,24 +102,76 @@ jobs:
 
     - run:
         name: Install Node.js and Yarn Dependencies
-        command: yarn install --network-timeout 300000
+        command: yarn install --immutable
         no_output_timeout: 20m
         environment:
           NODE_OPTIONS: "--max-old-space-size=4096"
+          YARN_HTTP_TIMEOUT: "300000"
 
     - run:
         name: Build the Project
         command: yarn run build
 
     - run:
-        name: Expo Prebuild
-        command: cd apps/AEPSampleAppNewArchEnabled && npx expo prebuild
+        name: Expo Android Prebuild
+        command: cd apps/AEPSampleAppNewArchEnabled && npx expo prebuild --platform android --no-install
 
     - run:
         name: Building Android Sample App
-        command: yarn sampleappnewarchenabled:android:build
+        command: cd apps/AEPSampleAppNewArchEnabled/android && ./gradlew :app:assembleDebug
+        no_output_timeout: 20m
         environment:
-        _JAVA_OPTIONS: "-Xmx4096M -XX:MaxMetaspaceSize=512m"
+          _JAVA_OPTIONS: "-Xmx4096M -XX:MaxMetaspaceSize=512m"
+
+    - store_artifacts:
+        path: apps/AEPSampleAppNewArchEnabled/android/app/build/outputs/apk/debug
+
+  build-aepsampleapp-android:
+    macos:
+      xcode: 26.4.1
+    resource_class: m4pro.medium
+
+    steps:
+    - checkout
+
+    - node/install:
+        node-version: '22.12.0'
+
+    - run: *install-android-sdk-and-java
+
+    - run:
+        name: Enable Corepack
+        command: sudo corepack enable
+
+    - run:
+        name: Install Root Dependencies
+        command: yarn install --immutable
+        no_output_timeout: 20m
+        environment:
+          NODE_OPTIONS: "--max-old-space-size=4096"
+          YARN_HTTP_TIMEOUT: "300000"
+
+    - run:
+        name: Build the Project
+        command: yarn run build
+
+    - run:
+        name: Install AEPSampleApp Dependencies
+        command: cd apps/AEPSampleApp && yarn install --immutable
+        no_output_timeout: 20m
+        environment:
+          NODE_OPTIONS: "--max-old-space-size=4096"
+          YARN_HTTP_TIMEOUT: "300000"
+
+    - run:
+        name: Building AEPSampleApp Android
+        command: cd apps/AEPSampleApp/android && ./gradlew :app:assembleDebug
+        no_output_timeout: 20m
+        environment:
+          _JAVA_OPTIONS: "-Xmx4096M -XX:MaxMetaspaceSize=512m"
+
+    - store_artifacts:
+        path: apps/AEPSampleApp/android/app/build/outputs/apk/debug
 
   build-sample-app-ios:
     macos:
@@ -256,8 +335,5 @@ workflows:
     - unit-test
     - build-sample-app-ios
     - build-aepsampleapp-ios
-    # - build-sample-app-android
-    # Disable the Android build job because of the error below:
-    # Execution failed for task ':react-native-reanimated:configureCMakeDebug[arm64-v8a]'.
-    # > [CXX1210] /root/project/apps/AEPSampleApp/node_modules/react-native-reanimated/android/CMakeLists.txt debug|arm64-v8a : No compatible library found
-    # The Android build job will be enabled once the issue is resolved.
+    - build-sample-app-android
+    - build-aepsampleapp-android
