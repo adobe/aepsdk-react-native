@@ -74,19 +74,13 @@ jobs:
         name: Install Android SDK and Java
         no_output_timeout: 20m
         command: |
-          is_java_17() {
-            [ -n "$1" ] && [ -x "$1/bin/java" ] &&
-              [ "$("$1/bin/java" -XshowSettings:properties -version 2>&1 | sed -n 's/^[[:space:]]*java.specification.version = //p')" = "17" ]
-          }
-          java_home=$(/usr/libexec/java_home -v 17 2>/dev/null || true)
-          if ! is_java_17 "$java_home"; then
-            brew install --cask temurin@17
-            java_home=$(/usr/libexec/java_home -v 17)
-          fi
-          if ! is_java_17 "$java_home"; then
-            echo "Unable to select Java 17" >&2
-            exit 1
-          fi
+          java_archive=$(mktemp -t zulu-jdk17.XXXXXX)
+          curl -fsSL --retry 3 https://cdn.azul.com/zulu/bin/zulu17.52.17-ca-jdk17.0.12-macosx_aarch64.tar.gz -o "$java_archive"
+          echo "459de135040513eb294d3f651472e39a4a254a4a470e0d87beba3ac62eee370c  $java_archive" | shasum -a 256 -c -
+          mkdir -p "$HOME/.jdks"
+          tar -xzf "$java_archive" -C "$HOME/.jdks"
+          rm "$java_archive"
+          java_home="$HOME/.jdks/zulu17.52.17-ca-jdk17.0.12-macosx_aarch64/zulu-17.jdk/Contents/Home"
           "$java_home/bin/java" -version
           if ! brew list --cask android-commandlinetools >/dev/null 2>&1; then
             brew install --cask android-commandlinetools
